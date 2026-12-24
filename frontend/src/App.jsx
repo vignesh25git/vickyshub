@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { api } from "./api";
+import LoginPage from "./pages/LoginPage";
+import Shell from "./pages/Shell";
+import HomePage from "./pages/HomePage";
+import UsersPage from "./pages/UsersPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import BackupPage from "./pages/BackupPage";
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    api.me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setReady(true));
+  }, []);
+
+  if (!ready) {
+    return <div className="splash">Vickyshub</div>;
+  }
+
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={user ? <Navigate to="/" replace /> : <LoginPage onLogin={setUser} />}
+      />
+      <Route
+        path="/"
+        element={user ? <Shell user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
+      >
+        <Route index element={<HomePage user={user} />} />
+        <Route path="trackers" element={<HomePage user={user} title="My Trackers" />} />
+        <Route
+          path="users"
+          element={user?.role === "ADMIN" ? <UsersPage /> : <Navigate to="/" replace />}
+        />
+        <Route path="reports" element={<PlaceholderPage title="Reports" copy="Reports will use each person's own tracker records." />} />
+        <Route path="settings" element={<PlaceholderPage title="Settings" copy="Password and display settings will live here." />} />
+        <Route path="backup" element={<BackupPage />} />
+        <Route path="about" element={<PlaceholderPage title="About" copy="Vickyshub is the one place for Personal, Mother's Health, Tax, Grocery, and Leave." />} />
+        <Route path="trackers/:id" element={<PlaceholderPage title="Tracker" copy="Open this tracker from Home or My Trackers." />} />
+      </Route>
+      <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
+    </Routes>
+  );
+}
