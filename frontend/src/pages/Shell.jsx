@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
+import EnvBadge from "../EnvBadge";
 
 function Icon({ children }) {
   return (
@@ -24,7 +25,7 @@ const destinations = [
   { label: "About", to: "/about" },
 ];
 
-export default function Shell({ user, onLogout }) {
+export default function Shell({ user, env, onLogout }) {
   const [open, setOpen] = useState(false);
   const [trackersOpen, setTrackersOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -151,6 +152,7 @@ export default function Shell({ user, onLogout }) {
             )}
           </div>
           <div className="topbar-right">
+            <EnvBadge env={env} />
             <div className="note-wrap">
               <button className="icon-btn" type="button" aria-label="Notifications" onClick={() => { setNotesOpen((v) => !v); setUserOpen(false); }}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16z" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>

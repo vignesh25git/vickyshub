@@ -1240,6 +1240,68 @@
       }
     }
 
+    const TAB_API = {
+      dashboard: '/api/personal/dashboard',
+      todos: '/api/personal/todos',
+      tax: '/api/personal/taxes',
+      utilities: '/api/personal/utilities',
+      subs: '/api/personal/subscriptions',
+      expenses: '/api/personal/expenses',
+      budget: '/api/personal/budget',
+      graphs: '/api/personal/graphs',
+      purchases: '/api/personal/purchases',
+      documents: '/api/personal/documents',
+      rentals: '/api/personal/rentals',
+      cards: '/api/personal/cards',
+      reminders: '/api/personal/reminders',
+      dues: '/api/personal/dues',
+      settings: '/api/personal/settings'
+    };
+
+    const TAB_KEY = {
+      todos: 'todos',
+      tax: 'taxes',
+      utilities: 'utilities',
+      subs: 'subscriptions',
+      expenses: 'expenses',
+      purchases: 'purchases',
+      documents: 'documents',
+      rentals: 'rentals',
+      cards: 'creditCards',
+      reminders: 'reminders',
+      dues: 'dues'
+    };
+
+    async function loadTab(view) {
+      const path = TAB_API[view];
+      if (!path) return;
+      try {
+        const extra = (view === 'budget' || view === 'graphs')
+          ? `?month=${encodeURIComponent((view === 'budget' ? document.getElementById('budgetMonth')?.value : document.getElementById('graphMonth')?.value) || currentMonth())}`
+          : '';
+        const res = await fetch(path + extra, { credentials: 'include' });
+        if (res.status === 401) {
+          location.href = '/login';
+          return;
+        }
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (view === 'dashboard') {
+          data.dashboard = payload;
+        } else if (view === 'settings') {
+          data.settings = { ...data.settings, ...payload };
+        } else if (view === 'budget') {
+          data.budgetView = payload;
+        } else if (view === 'graphs') {
+          data.graphView = payload;
+        } else if (TAB_KEY[view] && Array.isArray(payload)) {
+          data[TAB_KEY[view]] = payload;
+        }
+      } catch {
+        /* keep the last loaded records */
+      }
+    }
+
     function ensureExpenseConfigLists(d) {
       if (!Array.isArray(d.settings.categories)) {
         d.settings.categories = [...new Set([...EXPENSE_CATS, ...(d.expenses || []).map(e => e.category).filter(Boolean)])];
@@ -1359,9 +1421,15 @@
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: snapshot
-      })).then(res => {
+      })).then(async res => {
         if (res.status === 401) location.href = '/login';
         else if (!res.ok) toast('Could not save');
+        else {
+          const parsed = await res.json();
+          data = mergeSaved(parsed);
+          await loadTab('dashboard');
+          render();
+        }
       }).catch(() => toast('Could not save'));
       render();
     }
@@ -1651,6 +1719,7 @@
         btn.classList.add('active');
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById('view-' + btn.dataset.view).classList.add('active');
+        loadTab(btn.dataset.view).then(() => render());
         if (btn.dataset.view === 'dashboard') setDashUpcoming(7);
         if (btn.dataset.view === 'todos') setTodoKind('today');
         if (btn.dataset.view === 'expenses') {
@@ -1690,11 +1759,22 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          data = mergeSaved(imported);
-          save();
-          applyTheme();
-          document.getElementById('loadBackupBtn').hidden = true;
-          toast('Old backup loaded');
+          fetch('/api/personal/backup', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(imported)
+          }).then(async res => {
+            if (res.status === 401) location.href = '/login';
+            else if (!res.ok) toast('Could not load backup');
+            else {
+              data = mergeSaved(await res.json());
+              applyTheme();
+              document.getElementById('loadBackupBtn').hidden = true;
+              render();
+              toast('Old backup loaded');
+            }
+          }).catch(() => toast('Could not load backup'));
         } catch {
           toast('Invalid file');
         }
@@ -2436,11 +2516,12 @@
         document.getElementById('expenseMonth').value = currentMonth();
       }
 
+      const dash = data.dashboard || {};
       const monthExpenses = expensesInMonth(currentMonth());
-      const monthSpend = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const iOwe = openDues().filter(d => d.direction !== 'owed_to_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const owedMe = openDues().filter(d => d.direction === 'owed_to_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const subMonthly = activeSubs().reduce((s, sub) => {
+      const monthSpend = dash.monthSpend ?? monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const iOwe = dash.iOwe ?? openDues().filter(d => d.direction !== 'owed_to_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const owedMe = dash.owedMe ?? openDues().filter(d => d.direction === 'owed_to_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const subMonthly = dash.subMonthly ?? activeSubs().reduce((s, sub) => {
         const amt = Number(sub.amount) || 0;
         if (isOneTimeSub(sub.cycle)) return s;
         if (sub.cycle === 'yearly') return s + amt / 12;
@@ -2449,12 +2530,12 @@
         return s + amt;
       }, 0);
 
-      const events = upcomingEvents();
+      const events = Array.isArray(dash.upcoming) ? dash.upcoming : upcomingEvents();
       const soon = events.filter(e => {
         const d = daysUntil(e.date);
         return d !== null && d <= 7 && !e.renewed;
       });
-      const attention = events.filter(e => {
+      const attention = Array.isArray(dash.attention) ? dash.attention : events.filter(e => {
         const d = daysUntil(e.date);
         return d !== null && d <= 2 && !e.renewed;
       });
@@ -2531,8 +2612,8 @@
       document.getElementById('dashStats').innerHTML = `
         <div class="card stat-card ${overdue.length ? 'alert' : ''}">
           <div class="label">Overdue</div>
-          <div class="value">${overdue.length}</div>
-          <div class="sub">${soon.length} due in 7 days</div>
+          <div class="value">${dash.overdueCount ?? overdue.length}</div>
+          <div class="sub">${dash.soonCount ?? soon.length} due in 7 days</div>
         </div>
         <div class="card stat-card">
           <div class="label">You owe</div>
@@ -2542,12 +2623,12 @@
         <div class="card stat-card">
           <div class="label">This month spent</div>
           <div class="value">${money(monthSpend)}</div>
-          <div class="sub">${monthExpenses.length} expenses</div>
+          <div class="sub">${dash.monthExpenseCount ?? monthExpenses.length} expenses</div>
         </div>
         <div class="card stat-card">
           <div class="label">Subs / month</div>
           <div class="value">${money(Math.round(subMonthly))}</div>
-          <div class="sub">${activeSubs().length} active</div>
+          <div class="sub">${dash.activeSubCount ?? activeSubs().length} active</div>
         </div>
       `;
 
@@ -5121,6 +5202,7 @@
         return;
       }
       data = await load();
+      await loadTab('dashboard');
       const empty = ['dues','taxes','utilities','subscriptions','expenses','purchases','rentals','creditCards','documents','budgets','reminders','todos']
         .every(k => !(data[k] || []).length);
       document.getElementById('loadBackupBtn').hidden = !empty;
@@ -5136,5 +5218,6 @@
     }
     boot();
   </script>
+  <script src="/env-badge.js"></script>
 </body>
 </html>

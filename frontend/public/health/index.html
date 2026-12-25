@@ -815,16 +815,24 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);displ
 'use strict';
 const STORE={keys:{}};
 let saveChain=Promise.resolve();
-function persistHealth(){
-  const snapshot=JSON.stringify({keys:STORE.keys});
-  saveChain=saveChain.then(()=>fetch('/api/mothers-health',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:snapshot})).then(res=>{
+const HEALTH_PATH={
+  'mht-visits':'/api/mothers-health/visits',
+  'mht-medicines':'/api/mothers-health/medicines',
+  'mht-schedule':'/api/mothers-health/schedule',
+  'mht-inventory':'/api/mothers-health/inventory',
+  'mht-vitals':'/api/mothers-health/vitals'
+};
+function persistHealth(key){
+  const path=HEALTH_PATH[key];
+  if(!path)return;
+  saveChain=saveChain.then(()=>fetch(path,{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(STORE.keys[key]||[])})).then(res=>{
     if(res.status===401)location.href='/login';
     else if(!res.ok)showToast('Could not save','error');
   }).catch(()=>showToast('Could not save','error'));
 }
 const DB={
   get:(k)=>Object.prototype.hasOwnProperty.call(STORE.keys,k)?STORE.keys[k]:[],
-  set:(k,v)=>{STORE.keys[k]=v;persistHealth();},
+  set:(k,v)=>{STORE.keys[k]=v;persistHealth(k);},
   genId:()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 };
 const Utils={
@@ -941,9 +949,11 @@ const Backup={
           const data=JSON.parse(ev.target.result);
           if(!data['mht-medicines']&&!data['mht-visits']){showToast('Invalid backup file!','error');return;}
           if(!confirm('Replace ALL current data with backup?'))return;
-          this.KEYS.forEach(k=>{if(data[k]!==undefined)DB.set(k,data[k]);});
-          const btn=document.getElementById('loadBackupBtn'); if(btn) btn.hidden=true; showToast('Old backup loaded. Reloading...','success');
-          setTimeout(()=>location.reload(),1200);
+          fetch('/api/mothers-health/backup',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.keys?data:{keys:data})}).then(res=>{
+            if(!res.ok)throw new Error('Could not load backup');
+            const btn=document.getElementById('loadBackupBtn'); if(btn) btn.hidden=true; showToast('Old backup loaded. Reloading...','success');
+            setTimeout(()=>location.reload(),1200);
+          }).catch(()=>showToast('Could not load backup.','error'));
         }catch{showToast('Could not read file.','error');}
       };r.readAsText(file);
     };inp.click();
@@ -1993,5 +2003,6 @@ async function bootHealth(){
 }
 document.addEventListener('DOMContentLoaded',()=>{bootHealth();});
 </script>
+<script src="/env-badge.js"></script>
 </body>
 </html>

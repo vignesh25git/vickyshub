@@ -435,9 +435,47 @@
   const UNITS = ['kg','g','L','ml','pcs','pack','bunch','dozen'];
   let purchases = [];
   let okPairs = [];
-  let saveChain = Promise.resolve();
+  let purchaseMeta = { dates: [], purchaseCount: 0, itemCount: 0, totalSpent: 0, empty: true };
   const hidden = new Set();
   let dateMetric = 'both';
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options
+    });
+    if (res.status === 401) {
+      location.href = '/login';
+      throw new Error('Please sign in');
+    }
+    if (res.status === 204) return null;
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw new Error((data && data.message) || 'Request failed');
+    return data;
+  }
+
+  function fromApiPurchase(p) {
+    return {
+      id: String(p.id),
+      item: p.item,
+      price: Number(p.price),
+      qty: Number(p.qty),
+      unit: p.unit,
+      date: String(p.date).slice(0, 10),
+      store: p.store || '',
+      perUnit: Number(p.perUnit)
+    };
+  }
+
+  async function loadPurchases(date) {
+    const query = date && date !== 'all' ? ('?date=' + encodeURIComponent(date)) : '';
+    const data = await api('/api/grocery/purchases' + query);
+    purchases = (data.purchases || []).map(fromApiPurchase);
+    purchaseMeta = data;
+    return data;
+  }
 
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -455,18 +493,6 @@
   function fromSaved(parsed) {
     const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.purchases) ? parsed.purchases : []);
     return list.filter((p) => p && p.item).map(normalizePurchase);
-  }
-  function save() {
-    const snapshot = JSON.stringify({ purchases, okPairs });
-    saveChain = saveChain.then(() => fetch('/api/grocery', {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: snapshot
-    })).then(res => {
-      if (res.status === 401) location.href = '/login';
-      else if (!res.ok) toast('Could not save');
-    }).catch(() => toast('Could not save'));
   }
 
   function toast(msg) {
@@ -509,17 +535,23 @@
     $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode';
   }
 
-  function showView(id) {
+  async function showView(id) {
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + id));
     document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === id));
     $('pageTitle').textContent = PAGES[id][0];
     $('pageSub').textContent = PAGES[id][1];
-    if (id === 'all') names().forEach((n) => hidden.add(n.toLowerCase()));
     $('plusBtn').style.display = id === 'add' ? 'flex' : 'none';
     $('importBillBtn').style.display = id === 'add' ? '' : 'none';
     $('sidebar').classList.remove('open');
     $('overlay').classList.remove('show');
-    render();
+    try {
+      if (id === 'add') await loadPurchases($('addDatePick').value);
+      else await loadPurchases();
+      if (id === 'all') names().forEach((n) => hidden.add(n.toLowerCase()));
+      render();
+    } catch (err) {
+      toast(err.message || 'Could not load grocery data');
+    }
   }
 
   function statsHtml(rows) {
@@ -538,10 +570,10 @@
     pick.value = dates.includes(prevDate) ? prevDate : 'all';
     const shown = pick.value === 'all' ? purchases : purchases.filter((p) => p.date === pick.value);
     const scope = pick.value === 'all' ? 'all dates' : niceDate(pick.value);
-    const spend = shown.reduce((s, p) => s + Number(p.price), 0);
-    const uniqueItems = new Set(shown.map((p) => p.item.toLowerCase())).size;
+    const spend = purchaseMeta.totalSpent != null ? Number(purchaseMeta.totalSpent) : shown.reduce((s, p) => s + Number(p.price), 0);
+    const uniqueItems = purchaseMeta.itemCount != null ? purchaseMeta.itemCount : new Set(shown.map((p) => p.item.toLowerCase())).size;
     $('addStats').innerHTML = statsHtml([
-      ['Purchases', String(shown.length), scope],
+      ['Purchases', String(purchaseMeta.purchaseCount != null ? purchaseMeta.purchaseCount : shown.length), scope],
       ['Items', String(uniqueItems), 'unique names · ' + scope],
       ['Total spent', fmt(spend), scope]
     ]);
@@ -568,6 +600,7 @@
   }
 
   function perUnit(p) {
+    if (p.perUnit != null) return fmt(p.perUnit) + ' / ' + (p.unit || 'kg');
     const q = Number(p.qty) || 1;
     return fmt(Number(p.price) / q) + ' / ' + (p.unit || 'kg');
   }
@@ -670,16 +703,19 @@
       return;
     }
     const rows = seriesFor(name);
+    api('/api/grocery/items/history?name=' + encodeURIComponent(name)).then((history) => {
+      $('itemStats').innerHTML = statsHtml([
+        ['Last price', fmt(history.lastPrice), history.changeLabel],
+        ['Lowest', fmt(history.lowest), history.buyCount + ' buys'],
+        ['Highest', fmt(history.highest), 'avg ' + fmt(history.average)]
+      ]);
+    }).catch(() => {});
     const prices = rows.map((p) => Number(p.price));
     const last = prices[prices.length - 1];
-    const prevP = prices.length > 1 ? prices[prices.length - 2] : last;
-    const delta = last - prevP;
-    const change = prices.length < 2 ? 'Need another buy to compare'
-      : (delta === 0 ? 'Same as last time' : (delta > 0 ? '+' : '') + fmt(delta) + ' vs last buy');
     $('itemStats').innerHTML = statsHtml([
-      ['Last price', fmt(last), change],
+      ['Last price', fmt(last), ''],
       ['Lowest', fmt(Math.min(...prices)), rows.length + ' buys'],
-      ['Highest', fmt(Math.max(...prices)), 'avg ' + fmt(prices.reduce((a, b) => a + b, 0) / prices.length)]
+      ['Highest', fmt(Math.max(...prices)), '']
     ]);
     drawChart($('itemChart'), [{ name, color: colorFor(name), points: rows.map((p) => ({ date: p.date, price: Number(p.price) })) }]);
     const usedUnits = [...new Set(rows.map((p) => p.unit || 'kg'))];
@@ -851,7 +887,6 @@
   }
   function saveOk(set) {
     okPairs = [...set];
-    save();
   }
   function computeFixGroups() {
     const list = names();
@@ -878,6 +913,10 @@
   function renderFix() {
     const { open, dismissed } = computeFixGroups();
     fixGroups = open;
+    api('/api/grocery/corrections').then((data) => {
+      if (document.querySelector('.nav-item.active').dataset.view !== 'fix') return;
+      fixGroups = (data.open || []).map((group) => group.names.map((row) => row.name));
+    }).catch(() => {});
     const head = `<div class="card stat" style="margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
         <div class="lbl">Needs a look</div>
@@ -937,20 +976,20 @@
       return;
     }
     if (e.target.closest('#fixReset')) {
-      saveOk(new Set());
-      toast('Showing all groups again');
-      render();
+      api('/api/grocery/corrections/ok', { method: 'DELETE' }).then(() => {
+        toast('Showing all groups again');
+        render();
+      }).catch((err) => toast(err.message || 'Could not reset'));
       return;
     }
     const ok = e.target.closest('[data-fix-ok]');
     if (ok) {
       const group = fixGroups[Number(ok.dataset.fixOk)];
       if (!group) return;
-      const set = loadOk();
-      group.forEach((x, i) => group.slice(i + 1).forEach((y) => set.add(pairKey(x, y))));
-      saveOk(set);
-      toast('Marked OK — keeping them separate');
-      render();
+      api('/api/grocery/corrections/ok', { method: 'POST', body: JSON.stringify({ names: group }) }).then(() => {
+        toast('Marked OK — keeping them separate');
+        render();
+      }).catch((err) => toast(err.message || 'Could not save'));
       return;
     }
   });
@@ -1023,10 +1062,10 @@
   }
 
   function remove(id) {
-    purchases = purchases.filter((p) => p.id !== id);
-    save();
-    toast('Deleted');
-    render();
+    api('/api/grocery/purchases/' + id, { method: 'DELETE' }).then(() => loadPurchases()).then(() => {
+      toast('Deleted');
+      render();
+    }).catch((err) => toast(err.message || 'Could not delete'));
   }
 
   $('addForm').onsubmit = (e) => {
@@ -1037,8 +1076,8 @@
     const unit = $('unit').value || 'kg';
     if (!item || !(price >= 0) || !(qty > 0)) return;
     const existingName = names().find((n) => n.toLowerCase() === item.toLowerCase());
-    const record = {
-      id: $('editId').value || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    const editId = $('editId').value;
+    const payload = {
       item: existingName || item,
       price,
       qty,
@@ -1046,13 +1085,14 @@
       date: $('boughtOn').value,
       store: norm($('store').value)
     };
-    const idx = purchases.findIndex((p) => p.id === record.id);
-    if (idx >= 0) purchases[idx] = record;
-    else purchases.push(record);
-    save();
-    closeModal();
-    toast(idx >= 0 ? 'Updated' : 'Saved');
-    render();
+    const request = editId
+      ? api('/api/grocery/purchases/' + editId, { method: 'PUT', body: JSON.stringify(payload) })
+      : api('/api/grocery/purchases', { method: 'POST', body: JSON.stringify(payload) });
+    request.then(() => loadPurchases()).then(() => {
+      closeModal();
+      toast(editId ? 'Updated' : 'Saved');
+      render();
+    }).catch((err) => toast(err.message || 'Could not save'));
   };
 
   document.body.addEventListener('click', (e) => {
@@ -1081,7 +1121,9 @@
     dateMetric = b.dataset.metric;
     renderDate();
   };
-  $('addDatePick').onchange = renderAdd;
+  $('addDatePick').onchange = () => {
+    loadPurchases($('addDatePick').value).then(renderAdd).catch((err) => toast(err.message || 'Could not load'));
+  };
   document.querySelectorAll('.nav-item').forEach((b) => b.onclick = () => showView(b.dataset.view));
   $('menuBtn').onclick = () => { $('sidebar').classList.add('open'); $('overlay').classList.add('show'); };
   $('overlay').onclick = () => { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); };
@@ -1100,11 +1142,13 @@
         const data = JSON.parse(reader.result);
         const list = fromSaved(data);
         if (!list.length && !(Array.isArray(data) || (data && Array.isArray(data.purchases)))) throw new Error('bad');
-        purchases = list;
-        if (data && Array.isArray(data.okPairs)) okPairs = data.okPairs.map(String);
-        save();
-        toast('Old backup loaded');
-        render();
+        api('/api/grocery/backup', {
+          method: 'POST',
+          body: JSON.stringify({ purchases: list, okPairs: data && Array.isArray(data.okPairs) ? data.okPairs.map(String) : [] })
+        }).then(() => loadPurchases()).then(() => {
+          toast('Old backup loaded');
+          render();
+        }).catch((err) => toast(err.message || 'Could not load that backup'));
       } catch { toast('Could not load that backup'); }
     };
     reader.readAsText(file);
@@ -1124,24 +1168,16 @@
           .filter((p) => p && p.item && p.date != null && p.price != null)
           .map(normalizePurchase)
           .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(p.price) && p.price >= 0 && p.qty > 0);
-        const canon = new Map(names().map((n) => [n.toLowerCase(), n]));
-        const key = (p) => [p.item.toLowerCase(), p.date, p.price, p.qty, p.unit].join('|');
-        const seen = new Set(purchases.map(key));
-        const ids = new Set(purchases.map((p) => p.id));
-        let added = 0, skipped = 0;
-        valid.forEach((p) => {
-          const k = key(p);
-          if (seen.has(k) || ids.has(p.id)) { skipped++; return; }
-          p.item = canon.get(p.item.toLowerCase()) || p.item;
-          canon.set(p.item.toLowerCase(), p.item);
-          seen.add(k); ids.add(p.id);
-          purchases.push(p);
-          added++;
-        });
-        const bad = list.length - valid.length;
-        save();
-        toast('Added ' + added + (skipped ? ', skipped ' + skipped + ' duplicates' : '') + (bad ? ', ' + bad + ' invalid' : ''));
-        render();
+        api('/api/grocery/import', {
+          method: 'POST',
+          body: JSON.stringify(valid.map((p) => ({
+            item: p.item, price: p.price, qty: p.qty, unit: p.unit, date: p.date, store: p.store
+          })))
+        }).then((result) => loadPurchases().then(() => {
+          const bad = list.length - valid.length + (result.invalid || 0);
+          toast('Added ' + result.added + (result.skipped ? ', skipped ' + result.skipped + ' duplicates' : '') + (bad ? ', ' + bad + ' invalid' : ''));
+          render();
+        })).catch((err) => toast(err.message || 'Could not import that file'));
       } catch { toast('Could not import that file'); }
     };
     reader.readAsText(file);
@@ -1161,17 +1197,13 @@
   async function bootGrocery() {
     const me = await fetch('/api/auth/me', { credentials: 'include' });
     if (!me.ok) { location.href = '/login'; return; }
-    const res = await fetch('/api/grocery', { credentials: 'include' });
-    if (res.status === 401) { location.href = '/login'; return; }
-    const parsed = await res.json();
-    purchases = fromSaved(parsed);
-    okPairs = parsed && Array.isArray(parsed.okPairs) ? parsed.okPairs.map(String) : [];
-    const empty = !purchases.length;
-    $('loadBackupBtn').hidden = !empty;
+    await loadPurchases();
+    $('loadBackupBtn').hidden = !purchaseMeta.empty;
     render();
   }
   bootGrocery();
 })();
 </script>
+<script src="/env-badge.js"></script>
 </body>
 </html>

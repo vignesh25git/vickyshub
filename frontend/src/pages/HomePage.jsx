@@ -36,7 +36,7 @@ function overviewFrom(leave, health, grocery, tax, scope) {
   const next = scoped.slice().sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const inventory = health?.keys?.["mht-inventory"] || [];
   const low = inventory.filter((item) => Number(item.qty) <= Number(item.minQty || 0)).length;
-  const items = new Set((grocery.purchases || []).map((item) => String(item.item || "").toLowerCase()).filter(Boolean)).size;
+  const items = Number(grocery.itemCount || 0);
   const fy = tax.fy ? `FY ${String(tax.fy).replace("-", "–")}` : "Not started";
   return {
     upcoming: scoped.length,
@@ -75,7 +75,7 @@ export default function HomePage({ user, title }) {
     Promise.all([
       readJson("/api/leave"),
       readJson("/api/mothers-health"),
-      readJson("/api/grocery"),
+      readJson("/api/grocery/dashboard"),
       readJson("/api/tax"),
     ]).then(([leave, health, grocery, tax]) => {
       if (live) setRaw({ leave, health, grocery, tax });

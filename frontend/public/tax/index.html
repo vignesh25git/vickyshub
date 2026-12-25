@@ -598,16 +598,55 @@
     });
     return d;
   }
+  let serverCompute = null;
+  const TAX_TABS = {
+    tax: fy => '/api/tax/compute?fy=' + encodeURIComponent(fy),
+    comp: fy => '/api/tax/compute?fy=' + encodeURIComponent(fy),
+    define: fy => '/api/tax/year?fy=' + encodeURIComponent(fy),
+    earnings: fy => '/api/tax/earnings?fy=' + encodeURIComponent(fy),
+    deductions: fy => '/api/tax/deductions?fy=' + encodeURIComponent(fy),
+    rent: fy => '/api/tax/properties?fy=' + encodeURIComponent(fy),
+    advance: fy => '/api/tax/advance?fy=' + encodeURIComponent(fy),
+    invest: () => '/api/tax/holdings',
+    stocks: fy => '/api/tax/sales?fy=' + encodeURIComponent(fy),
+    other: fy => '/api/tax/other-income?fy=' + encodeURIComponent(fy),
+    filing: fy => '/api/tax/compute?fy=' + encodeURIComponent(fy),
+    takehome: fy => '/api/tax/year?fy=' + encodeURIComponent(fy),
+    slabs: fy => '/api/tax/year?fy=' + encodeURIComponent(fy)
+  };
+  async function loadTaxTab(view) {
+    const path = TAX_TABS[view];
+    if (!path) return;
+    try {
+      const res = await fetch(path(db.fy), { credentials: 'include' });
+      if (res.status === 401) { location.href = '/login'; return; }
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (view === 'tax' || view === 'comp' || view === 'filing') serverCompute = payload;
+      if (view === 'earnings' && Array.isArray(payload)) y().months = payload;
+      if (view === 'deductions') { y().c80 = payload.c80 || y().c80; y().via = payload.via || y().via; y().ccd = payload.ccd || y().ccd; }
+      if (view === 'rent' && Array.isArray(payload)) y().props = payload;
+      if (view === 'advance' && Array.isArray(payload)) y().advance = payload;
+      if (view === 'invest' && Array.isArray(payload)) db.holdings = payload;
+      if (view === 'stocks' && Array.isArray(payload)) y().sales = payload;
+      if (view === 'other' && Array.isArray(payload)) y().otherIncome = payload;
+    } catch { /* keep the last records */ }
+  }
   function save() {
+    serverCompute = null;
     const snapshot = JSON.stringify(db);
     saveChain = saveChain.then(() => fetch('/api/tax', {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: snapshot
-    })).then(res => {
+    })).then(async res => {
       if (res.status === 401) location.href = '/login';
       else if (!res.ok) toast('Could not save');
+      else {
+        const computeRes = await fetch('/api/tax/compute?fy=' + encodeURIComponent(db.fy), { credentials: 'include' });
+        if (computeRes.ok) serverCompute = await computeRes.json();
+      }
     }).catch(() => toast('Could not save'));
   }
   const money = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
@@ -789,6 +828,7 @@
     return (y().props || []).reduce((s, p) => s + (propInCalc(p) && loanOn(p) ? num(p.principal) : 0), 0);
   }
   function compute() {
+    if (serverCompute && serverCompute.fy === db.fy && serverCompute.used && serverCompute.officeNew) return serverCompute;
     const year = cfg();
     const d = y();
     const t = totals();
@@ -1807,6 +1847,7 @@
       document.querySelectorAll('.nav-item').forEach(x => x.classList.toggle('active', x===b));
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id==='view-'+b.dataset.view));
       document.getElementById('pageTitle').textContent = b.textContent;
+      loadTaxTab(b.dataset.view).then(() => renderAll());
       document.getElementById('sidebar').classList.remove('open');
       document.getElementById('overlay').classList.remove('show');
       renderAll();
@@ -2127,11 +2168,23 @@
         try {
           const p = JSON.parse(r.result);
           if (!p || typeof p !== 'object' || Array.isArray(p) || !p.years) { toast('Bad file'); return; }
-          db = fromSaved(p);
-          save();
-          renderAll();
-          document.getElementById('loadBackupBtn').hidden = true;
-          toast('Old backup loaded');
+          fetch('/api/tax/backup', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(p)
+          }).then(async res => {
+            if (res.status === 401) location.href = '/login';
+            else if (!res.ok) toast('Could not load backup');
+            else {
+              db = fromSaved(await res.json());
+              serverCompute = null;
+              await loadTaxTab('tax');
+              renderAll();
+              document.getElementById('loadBackupBtn').hidden = true;
+              toast('Old backup loaded');
+            }
+          }).catch(() => toast('Could not load backup'));
         } catch { toast('Bad file'); }
       };
       r.readAsText(f); e.target.value='';
@@ -2167,6 +2220,7 @@
     if (res.status === 401) { location.href = '/login'; return; }
     const parsed = await res.json();
     db = fromSaved(parsed);
+    await loadTaxTab('tax');
     const empty = !taxHasRecords(parsed);
     const btn = document.getElementById('loadBackupBtn');
     if (btn) btn.hidden = !empty;
@@ -2175,5 +2229,6 @@
   bootTax();
 })();
 </script>
+<script src="/env-badge.js"></script>
 </body>
 </html>

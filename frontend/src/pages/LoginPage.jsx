@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { api } from "../api";
+import EnvBadge from "../EnvBadge";
 
-export default function LoginPage({ onLogin }) {
+export default function LoginPage({ onLogin, env }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -32,6 +33,7 @@ export default function LoginPage({ onLogin }) {
         </div>
         <h1>Vickyshub</h1>
         <p className="tag">Personal Tracker Ecosystem</p>
+        <EnvBadge env={env} />
         <form className="login-card" onSubmit={onSubmit}>
           <h2>Welcome Back</h2>
           <p className="sub">Sign in to open your trackers</p>

@@ -1,0 +1,51 @@
+name: vickyshub-dev
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: vickyshub_dev_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: vickyshub
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - vickyshub_dev_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ../backend
+    image: vickyshub-backend
+    container_name: vickyshub_dev_backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/vickyshub?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      VICKYSHUB_ADMIN_USERNAME: ${ADMIN_USERNAME}
+      VICKYSHUB_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:8083:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    image: vickyshub-frontend
+    container_name: vickyshub_dev_frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5175:80"
+    depends_on:
+      - backend
+
+volumes:
+  vickyshub_dev_mysql_data:
+    name: vickyshub_dev_mysql_data

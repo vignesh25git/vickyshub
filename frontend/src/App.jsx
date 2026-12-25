@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import { useEnvironment } from "./EnvBadge";
 import LoginPage from "./pages/LoginPage";
 import Shell from "./pages/Shell";
 import HomePage from "./pages/HomePage";
@@ -11,6 +12,7 @@ import BackupPage from "./pages/BackupPage";
 export default function App() {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
+  const env = useEnvironment();
 
   useEffect(() => {
     api.me()
@@ -27,11 +29,11 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={user ? <Navigate to="/" replace /> : <LoginPage onLogin={setUser} />}
+        element={user ? <Navigate to="/" replace /> : <LoginPage onLogin={setUser} env={env} />}
       />
       <Route
         path="/"
-        element={user ? <Shell user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
+        element={user ? <Shell user={user} env={env} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
       >
         <Route index element={<HomePage user={user} />} />
         <Route path="trackers" element={<HomePage user={user} title="My Trackers" />} />

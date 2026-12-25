@@ -2601,6 +2601,23 @@
       /* =========================================================
          Storage — Local Storage persistence
          ========================================================= */
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          ...options
+        });
+        if (res.status === 401) {
+          location.href = '/login';
+          throw new Error('Please sign in');
+        }
+        if (res.status === 204) return null;
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : null;
+        if (!res.ok) throw new Error((data && data.message) || 'Request failed');
+        return data;
+      }
+
       const Storage = {
         async load() {
           const me = await fetch('/api/auth/me', { credentials: 'include' });
@@ -2608,40 +2625,31 @@
             location.href = '/login';
             return Utils.deepClone(DefaultData);
           }
-          const res = await fetch('/api/leave', { credentials: 'include' });
-          if (res.status === 401) {
-            location.href = '/login';
-            return Utils.deepClone(DefaultData);
-          }
           try {
-            const parsed = await res.json();
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Object.keys(parsed).length) {
-              return Utils.deepClone(DefaultData);
-            }
-            return Storage.normalize(parsed);
+            const dash = await api('/api/leave/dashboard');
+            App.state.computed = dash;
+            return Storage.normalize(dash.document || dash);
           } catch (err) {
+            if (String(err.message || '').includes('sign in')) return Utils.deepClone(DefaultData);
             console.warn('Storage load failed, using defaults.', err);
             return Utils.deepClone(DefaultData);
           }
         },
 
-        save(data) {
-          const snapshot = JSON.stringify(data);
-          saveChain = saveChain.then(() => fetch('/api/leave', {
-            method: 'PUT',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: snapshot
-          })).then((res) => {
-            if (res.status === 401) location.href = '/login';
-            else if (!res.ok) UI.showToast('Could not save', 'error');
-          }).catch(() => UI.showToast('Could not save', 'error'));
+        save() {
+          return Storage.reload();
         },
 
-        reset() {
-          const fresh = Utils.deepClone(DefaultData);
-          Storage.save(fresh);
-          return fresh;
+        async reload() {
+          const dash = await api('/api/leave/dashboard');
+          App.state.computed = dash;
+          App.state.data = Storage.normalize(dash.document || dash);
+          return App.state.data;
+        },
+
+        async reset() {
+          await api('/api/leave/reset', { method: 'POST' });
+          return Storage.reload();
         },
 
         isEmpty(data) {
@@ -2878,6 +2886,7 @@
 
         /** All actual leave days taken in the year by type (CL / EL / SL). */
         getTakenByType(data, year) {
+          if (App.state.computed?.taken && year === data.settings.year) return App.state.computed.taken;
           const taken = { CL: 0, EL: 0, SL: 0 };
           (data.actualLeaves || []).forEach((l) => {
             if (!l.date || !l.date.startsWith(String(year))) return;
@@ -2899,6 +2908,7 @@
          * EL carry "after plans" applies FIFO (carry used first).
          */
         getPlanningSnapshot(data, fromISO = null) {
+          if (!fromISO && App.state.computed?.planning) return App.state.computed.planning;
           const today = Utils.todayISO();
           const start = fromISO || `${today.slice(0, 7)}-01`;
           const balances = Calc.getBalances(data);
@@ -2955,6 +2965,10 @@
          * Usage after asOf deducts; EL usage is FIFO (carry first).
          */
         getBalances(data, asOf = new Date(), options = {}) {
+          if (App.state.computed?.balances && asOf instanceof Date && !options.excludeActualId
+              && Utils.toISODate(asOf) === Utils.todayISO()) {
+            return App.state.computed.balances;
+          }
           const { settings } = data;
           const year = settings.year;
           const opening = settings.openingBalances || {
@@ -3097,6 +3111,7 @@
          * total earned (carry + current year) − used = available to roll.
          */
         yearEndELCarry(data, fromYear) {
+          if (App.state.computed && fromYear === data.settings.year) return App.state.computed.yearEndElCarry;
           const temp = {
             ...data,
             settings: { ...data.settings, year: fromYear }
@@ -3224,6 +3239,9 @@
          * Includes remaining accrual and optional planned deductions.
          */
         forecastBalances(data, monthsAhead = 6, asOf = new Date()) {
+          if (App.state.computed?.forecast && Utils.toISODate(asOf) === Utils.todayISO()) {
+            return App.state.computed.forecast.slice(0, monthsAhead + 1);
+          }
           const points = [];
           const start = new Date(asOf.getFullYear(), asOf.getMonth(), 1);
 
@@ -3840,6 +3858,7 @@
           data: null,
           currentView: 'dashboard',
           calendarYear: new Date().getFullYear(),
+          computed: null,
           calendarMonthMode: 'fromCurrent',
           selectedDate: null,
           activeReport: 'monthly',
@@ -3864,8 +3883,8 @@
           UI.showToast('LeavePlanner ready — data auto-saves for this login.', 'success');
         },
 
-        persist() {
-          Storage.save(App.state.data);
+        async persist() {
+          await Storage.reload();
           App.updateBackupStatus();
         },
 
@@ -4489,17 +4508,15 @@
           UI.openModal('modal-day');
         },
 
-        saveDayNotes() {
+        async saveDayNotes() {
           const iso = App.state.selectedDate;
           if (!iso) return;
           const notes = document.getElementById('modal-day-notes').value.trim();
-          if (!App.state.data.dayNotes) App.state.data.dayNotes = {};
-          if (notes) App.state.data.dayNotes[iso] = notes;
-          else delete App.state.data.dayNotes[iso];
-          App.persist();
+          await api('/api/leave/notes/' + iso, { method: 'PUT', body: JSON.stringify({ note: notes }) });
+          await App.persist();
         },
 
-        removeDayEntries() {
+        async removeDayEntries() {
           const iso = App.state.selectedDate;
           if (!iso) return;
           const data = App.state.data;
@@ -4519,17 +4536,16 @@
           if (!ok) return;
 
           if (meta.actual) {
-            data.actualLeaves = data.actualLeaves.filter((l) => l.id !== meta.actual.id);
+            await api('/api/leave/actual/' + meta.actual.id, { method: 'DELETE' });
           }
           if (meta.planned) {
-            // Remove the whole planned range that covers this day
-            data.plannedLeaves = data.plannedLeaves.filter((p) => p.id !== meta.planned.id);
+            await api('/api/leave/planned/' + meta.planned.id, { method: 'DELETE' });
           }
           if (meta.holiday) {
-            data.holidays = data.holidays.filter((h) => h.id !== meta.holidayRecord.id);
+            await api('/api/leave/holidays/' + meta.holidayRecord.id, { method: 'DELETE' });
           }
 
-          App.persist();
+          await App.persist();
           UI.closeModal('modal-day');
           UI.showToast('Removed day entries.', 'success');
           App.renderCurrentView();
@@ -4624,65 +4640,26 @@
          * Mark planned leave as Taken — creates actual leave days and reduces available balance.
          * No confirmation dialog (instant toggle).
          */
-        markPlanTaken(planId) {
+        async markPlanTaken(planId) {
           const plan = App.state.data.plannedLeaves.find((p) => p.id === planId);
           if (!plan) return;
           if (plan.status === 'Taken') return;
-
-          const analysis = Calc.analyzeDateRange(plan.startDate, plan.endDate, App.state.data, plan.halfDay);
-          if (analysis.chargeable <= 0) {
-            UI.showToast('No working days to take in this plan.', 'warning');
-            return;
+          try {
+            await api('/api/leave/planned/' + planId + '/taken', { method: 'POST' });
+            await App.persist();
+            App.renderCurrentView();
+            UI.showToast(`Taken — ${plan.days || ''} ${plan.type} day(s) deducted.`, 'success');
+          } catch (err) {
+            UI.showToast(err.message || 'Could not mark taken', 'error');
           }
-
-          App.state.data.actualLeaves = App.state.data.actualLeaves.filter((l) => l.fromPlanId !== planId);
-
-          const prediction = Calc.predictBalanceAfter(App.state.data, plan.type, analysis.chargeable);
-          if (prediction.after < -1e-9) {
-            UI.showToast(
-              `Insufficient ${plan.type} balance (available ${prediction.before}, need ${analysis.chargeable}).`,
-              'error'
-            );
-            return;
-          }
-
-          const reason = plan.reason || 'From planned leave';
-          if (plan.halfDay && plan.startDate === plan.endDate && analysis.chargeable === 0.5) {
-            App.state.data.actualLeaves.push({
-              id: Utils.uid('leave'),
-              date: plan.startDate,
-              type: plan.type,
-              halfDay: true,
-              reason,
-              fromPlanId: planId
-            });
-          } else {
-            analysis.workingDates.forEach((iso) => {
-              App.state.data.actualLeaves.push({
-                id: Utils.uid('leave'),
-                date: iso,
-                type: plan.type,
-                halfDay: false,
-                reason,
-                fromPlanId: planId
-              });
-            });
-          }
-
-          plan.status = 'Taken';
-          App.persist();
-          App.renderCurrentView();
-          UI.showToast(`Taken — ${analysis.chargeable} ${plan.type} day(s) deducted.`, 'success');
         },
 
         /** Mark Not Taken — removes linked actual leaves and restores balance. No confirmation. */
-        markPlanNotTaken(planId) {
+        async markPlanNotTaken(planId) {
           const plan = App.state.data.plannedLeaves.find((p) => p.id === planId);
           if (!plan) return;
-
-          App.state.data.actualLeaves = App.state.data.actualLeaves.filter((l) => l.fromPlanId !== planId);
-          plan.status = 'Not Taken';
-          App.persist();
+          await api('/api/leave/planned/' + planId + '/not-taken', { method: 'POST' });
+          await App.persist();
           App.renderCurrentView();
           UI.showToast('Marked Not Taken. Balance restored.', 'success');
         },
@@ -5074,9 +5051,9 @@
 
         /* ---- Forms with full Calc validation ---- */
 
-        savePlannedLeave(event) {
+        async savePlannedLeave(event) {
           event.preventDefault();
-          const id = document.getElementById('plan-id').value || Utils.uid('plan');
+          const id = document.getElementById('plan-id').value;
           const draft = {
             id,
             startDate: document.getElementById('plan-start').value,
@@ -5087,7 +5064,8 @@
             reason: document.getElementById('plan-reason').value.trim()
           };
 
-          const result = Calc.validatePlannedLeave(App.state.data, draft);
+          const query = id ? ('?id=' + encodeURIComponent(id)) : '';
+          const result = await api('/api/leave/planned/validate' + query, { method: 'POST', body: JSON.stringify(draft) });
           const warnEl = document.getElementById('plan-warning');
 
           if (!result.ok) {
@@ -5106,27 +5084,19 @@
             }
           }
 
-          const list = App.state.data.plannedLeaves;
-          const idx = list.findIndex((p) => p.id === id);
-          const previous = idx >= 0 ? list[idx] : null;
-
-          // Don't persist Taken via form alone without creating actuals — handle below
+          const previous = id ? App.state.data.plannedLeaves.find((p) => p.id === id) : null;
           const wantTaken = draft.status === 'Taken';
           if (wantTaken) draft.status = previous?.status === 'Taken' ? 'Taken' : 'Approved';
 
-          if (idx >= 0) list[idx] = draft;
-          else list.push(draft);
+          const saved = id
+            ? await api('/api/leave/planned/' + id, { method: 'PUT', body: JSON.stringify(draft) })
+            : await api('/api/leave/planned', { method: 'POST', body: JSON.stringify(draft) });
 
-          // Leaving Taken → clear linked actuals
-          if (previous?.status === 'Taken' && !wantTaken) {
-            App.state.data.actualLeaves = App.state.data.actualLeaves.filter((l) => l.fromPlanId !== id);
-          }
-
-          App.persist();
+          await App.persist();
           UI.closeModal('modal-plan');
 
           if (wantTaken && previous?.status !== 'Taken') {
-            App.markPlanTaken(id);
+            await App.markPlanTaken(saved.id);
             return;
           }
 
@@ -5134,9 +5104,9 @@
           App.renderCurrentView();
         },
 
-        saveActualLeave(event) {
+        async saveActualLeave(event) {
           event.preventDefault();
-          const id = document.getElementById('actual-id').value || Utils.uid('leave');
+          const id = document.getElementById('actual-id').value;
           const draft = {
             id,
             date: document.getElementById('actual-date').value,
@@ -5145,7 +5115,8 @@
             reason: document.getElementById('actual-reason').value.trim()
           };
 
-          const result = Calc.validateActualLeave(App.state.data, draft);
+          const query = id ? ('?id=' + encodeURIComponent(id)) : '';
+          const result = await api('/api/leave/actual/validate' + query, { method: 'POST', body: JSON.stringify(draft) });
           const warnEl = document.getElementById('actual-warning');
 
           if (!result.ok) {
@@ -5164,20 +5135,18 @@
             }
           }
 
-          const list = App.state.data.actualLeaves;
-          const idx = list.findIndex((l) => l.id === id);
-          if (idx >= 0) list[idx] = draft;
-          else list.push(draft);
+          if (id) await api('/api/leave/actual/' + id, { method: 'PUT', body: JSON.stringify(draft) });
+          else await api('/api/leave/actual', { method: 'POST', body: JSON.stringify(draft) });
 
-          App.persist();
+          await App.persist();
           UI.closeModal('modal-actual');
           UI.showToast('Leave recorded and balance updated.', 'success');
           App.renderCurrentView();
         },
 
-        saveHoliday(event) {
+        async saveHoliday(event) {
           event.preventDefault();
-          const id = document.getElementById('holiday-id').value || Utils.uid('hol');
+          const id = document.getElementById('holiday-id').value;
           const name = document.getElementById('holiday-name').value.trim();
           const date = document.getElementById('holiday-date').value;
           const type = document.getElementById('holiday-type').value;
@@ -5187,19 +5156,22 @@
             return;
           }
 
-          const record = { id, name, date, type };
-          const list = App.state.data.holidays;
-          const idx = list.findIndex((h) => h.id === id);
-          if (idx >= 0) list[idx] = record;
-          else list.push(record);
+          const record = { name, date, type };
+          try {
+            if (id) await api('/api/leave/holidays/' + id, { method: 'PUT', body: JSON.stringify(record) });
+            else await api('/api/leave/holidays', { method: 'POST', body: JSON.stringify(record) });
+          } catch (err) {
+            UI.showToast(err.message || 'Could not save holiday', 'error');
+            return;
+          }
 
-          App.persist();
+          await App.persist();
           UI.closeModal('modal-holiday');
           UI.showToast('Holiday saved.', 'success');
           App.renderCurrentView();
         },
 
-        saveSettings(event) {
+        async saveSettings(event) {
           if (event && event.preventDefault) event.preventDefault();
           if (App.state.settingsSectionMode === 'view') return;
           // Ensure fields are readable (not disabled) before reading the form
@@ -5235,12 +5207,12 @@
             }
           }
 
-          App.state.data.settings = next;
+          await api('/api/leave/settings', { method: 'PUT', body: JSON.stringify(next) });
+          await App.persist();
           App.state.calendarYear = next.year;
           UI.setTheme(next.theme);
           UI.applyColors(next.colors);
-          UI.fillSettingsForm(next);
-          App.persist();
+          UI.fillSettingsForm(App.state.data.settings);
           UI.showToast('Settings saved.', 'success');
           App.renderCurrentView();
         },
@@ -5366,13 +5338,13 @@
           if (btn) btn.hidden = !Storage.isEmpty(App.state.data);
         },
 
-        applyLoadedData(data, message) {
-          App.state.data = data;
-          App.state.calendarYear = data.settings.year;
-          Storage.save(data);
-          UI.setTheme(data.settings.theme);
-          UI.applyColors(data.settings.colors);
-          UI.fillSettingsForm(data.settings);
+        async applyLoadedData(data, message) {
+          await api('/api/leave/backup', { method: 'POST', body: JSON.stringify(data) });
+          await App.persist();
+          App.state.calendarYear = App.state.data.settings.year;
+          UI.setTheme(App.state.data.settings.theme);
+          UI.applyColors(App.state.data.settings.colors);
+          UI.fillSettingsForm(App.state.data.settings);
           App.updateBackupStatus();
           App.renderCurrentView();
           UI.showToast(message, 'success');
@@ -5391,7 +5363,7 @@
             `This replaces your current data.`
           );
           if (!ok) return;
-          App.applyLoadedData(data, 'Data imported successfully.');
+          await App.applyLoadedData(data, 'Data imported successfully.');
         },
 
         async restoreFromFile(file) {
@@ -5402,7 +5374,7 @@
             `Restore from file?\n\nYear ${s.year} · ${s.holidays} holidays · ${s.planned} planned · ${s.actual} actual\n\nReplaces current data.`
           );
           if (!ok) return;
-          App.applyLoadedData(data, 'Restored from file.');
+          await App.applyLoadedData(data, 'Restored from file.');
         },
 
         async importHolidaysFile(file) {
@@ -5423,35 +5395,32 @@
           if (modeRaw === null) return;
           const mode = modeRaw.trim().toLowerCase();
 
-          if (mode === 'merge') {
-            const existingDates = new Set(App.state.data.holidays.map((h) => h.date));
-            let added = 0;
-            incoming.forEach((h) => {
-              if (existingDates.has(h.date)) return;
-              App.state.data.holidays.push(h);
-              existingDates.add(h.date);
-              added += 1;
+          if (mode === 'merge' || mode === 'replace') {
+            const before = App.state.data.holidays.length;
+            await api('/api/leave/holidays/import', {
+              method: 'POST',
+              body: JSON.stringify({ mode, holidays: incoming })
             });
-            App.persist();
+            await App.persist();
             App.renderCurrentView();
-            UI.showToast(`Merged holidays — added ${added}, skipped duplicates.`, 'success');
-          } else if (mode === 'replace') {
-            App.state.data.holidays = incoming;
-            App.persist();
-            App.renderCurrentView();
-            UI.showToast(`Replaced holidays — ${incoming.length} loaded.`, 'success');
+            if (mode === 'merge') {
+              const added = Math.max(0, App.state.data.holidays.length - before);
+              UI.showToast(`Merged holidays — added ${added}, skipped duplicates.`, 'success');
+            } else {
+              UI.showToast(`Replaced holidays — ${incoming.length} loaded.`, 'success');
+            }
           } else {
             UI.showToast('Import cancelled — type "merge" or "replace".', 'warning');
           }
         },
 
-        resetAllData() {
+        async resetAllData() {
           const ok = window.confirm(
             'Reset all leave data to the built-in sample defaults?\n\n' +
             'This cannot be undone.'
           );
           if (!ok) return;
-          App.state.data = Storage.reset();
+          App.state.data = await Storage.reset();
           App.state.calendarYear = App.state.data.settings.year;
           UI.setTheme(App.state.data.settings.theme);
           UI.applyColors(App.state.data.settings.colors);
@@ -5475,14 +5444,15 @@
           });
 
           // Theme quick toggle
-          document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+          document.getElementById('btn-theme-toggle')?.addEventListener('click', async () => {
             const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
             const next = current === 'dark' ? 'light' : 'dark';
-            App.state.data.settings.theme = next;
+            const settings = { ...App.state.data.settings, theme: next };
+            await api('/api/leave/settings', { method: 'PUT', body: JSON.stringify(settings) });
+            await App.persist();
             UI.setTheme(next);
             const themeSelect = document.getElementById('setting-theme');
             if (themeSelect) themeSelect.value = next;
-            App.persist();
           });
 
           // Quick add / create buttons
@@ -5615,7 +5585,7 @@
           });
 
           // Table edit / delete / Taken toggle (in Reason column)
-          document.getElementById('planned-leaves-body')?.addEventListener('click', (e) => {
+          document.getElementById('planned-leaves-body')?.addEventListener('click', async (e) => {
             const editId = e.target.closest('[data-edit-plan]')?.dataset.editPlan;
             const deleteId = e.target.closest('[data-delete-plan]')?.dataset.deletePlan;
             const takeId = e.target.closest('[data-take-plan]')?.dataset.takePlan;
@@ -5643,9 +5613,8 @@
                 (linked ? `\nAlso removes ${linked} linked Taken leave day(s).` : '')
               );
               if (!ok) return;
-              App.state.data.actualLeaves = App.state.data.actualLeaves.filter((l) => l.fromPlanId !== deleteId);
-              App.state.data.plannedLeaves = App.state.data.plannedLeaves.filter((p) => p.id !== deleteId);
-              App.persist();
+              await api('/api/leave/planned/' + deleteId, { method: 'DELETE' });
+              await App.persist();
               App.renderCurrentView();
               UI.showToast('Planned leave deleted.', 'success');
             }
@@ -5687,7 +5656,7 @@
             App.renderActual();
           });
 
-          document.getElementById('actual-leaves-body')?.addEventListener('click', (e) => {
+          document.getElementById('actual-leaves-body')?.addEventListener('click', async (e) => {
             const editId = e.target.closest('[data-edit-actual]')?.dataset.editActual;
             const deleteId = e.target.closest('[data-delete-actual]')?.dataset.deleteActual;
             if (editId) {
@@ -5700,14 +5669,14 @@
               if (!row) return;
               const ok = window.confirm(`Delete ${row.type} leave on ${row.date}? Balance will be restored.`);
               if (!ok) return;
-              App.state.data.actualLeaves = App.state.data.actualLeaves.filter((l) => l.id !== deleteId);
-              App.persist();
+              await api('/api/leave/actual/' + deleteId, { method: 'DELETE' });
+              await App.persist();
               App.renderCurrentView();
               UI.showToast('Leave deleted. Balance updated.', 'success');
             }
           });
 
-          document.getElementById('holidays-body')?.addEventListener('click', (e) => {
+          document.getElementById('holidays-body')?.addEventListener('click', async (e) => {
             const editId = e.target.closest('[data-edit-holiday]')?.dataset.editHoliday;
             const deleteId = e.target.closest('[data-delete-holiday]')?.dataset.deleteHoliday;
             if (editId) {
@@ -5720,8 +5689,8 @@
               if (!row) return;
               const ok = window.confirm(`Delete holiday "${row.name}" on ${row.date}?`);
               if (!ok) return;
-              App.state.data.holidays = App.state.data.holidays.filter((h) => h.id !== deleteId);
-              App.persist();
+              await api('/api/leave/holidays/' + deleteId, { method: 'DELETE' });
+              await App.persist();
               App.renderCurrentView();
               UI.showToast('Holiday deleted.', 'success');
             }
@@ -5784,5 +5753,6 @@
       document.addEventListener('DOMContentLoaded', () => { App.init(); });
     })();
   </script>
+  <script src="/env-badge.js"></script>
 </body>
 </html>

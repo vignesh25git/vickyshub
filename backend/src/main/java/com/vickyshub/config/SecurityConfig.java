@@ -7,17 +7,11 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-
-import com.vickyshub.user.AccountStatus;
-import com.vickyshub.user.UserAccountRepository;
 
 @Configuration
 public class SecurityConfig {
@@ -35,17 +29,6 @@ public class SecurityConfig {
 	@Bean
 	AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
 		return configuration.getAuthenticationManager();
-	}
-
-	@Bean
-	UserDetailsService userDetailsService(UserAccountRepository users) {
-		return username -> users.findByUsername(username)
-				.map(account -> User.withUsername(account.getUsername())
-						.password(account.getPasswordHash())
-						.roles(account.getRole().name())
-						.disabled(account.getStatus() != AccountStatus.ACTIVE)
-						.build())
-				.orElseThrow(() -> new UsernameNotFoundException(username));
 	}
 
 	@Bean

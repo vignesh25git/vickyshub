@@ -5,15 +5,17 @@ import java.time.Instant;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.vickyshub.user.AccountStatus;
-import com.vickyshub.user.Role;
-import com.vickyshub.user.UserAccount;
-import com.vickyshub.user.UserAccountRepository;
+import com.vickyshub.entity.AccountStatus;
+import com.vickyshub.entity.Role;
+import com.vickyshub.entity.UserAccount;
+import com.vickyshub.repository.UserAccountRepository;
 
 @Component
+@Order(20)
 public class AdminBootstrap implements ApplicationRunner {
 
 	private final UserAccountRepository users;
