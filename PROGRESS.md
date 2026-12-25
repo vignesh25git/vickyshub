@@ -1,6 +1,6 @@
 # Vickyshub progress
 
-Branch now: `split-trackers`. Live stack from B stays on `full-refactor` until D.
+Branch now: `main`. Live stack is the merged `split-trackers` deploy.
 
 ## Decisions
 - Never run `docker compose down -v`. Never delete the live volume `vickyshub_mysql_data`.
@@ -67,14 +67,14 @@ Tax checks run on `split-trackers`:
 - Browser on throwaway copy: Tax details ₹1,48,908 / ₹3,23,654, Computation How? gross ₹17,90,904, My definition CTC ₹20,19,456, Earnings gross ₹17,90,904, Deductions PF ₹78,552, Properties 2 of 2 / principal ₹4,80,881, Add property cancel, View property, Advance tax ₹5,000, Investments HDFC Silver ETF 377 units, Stocks & gains dividends ₹246, Other income ₹31,420, Office vs ITR ₹49,638 still needed, Take home ₹1,30,287, Slabs new regime, phone menu, desktop layout.
 - Live Tax counts and money after Tax work stayed at the recorded figures.
 
+- D: `check.sh`, `mvn test` (39 tests, 0 failures), `npm run build`, and `docker compose build` all passed. Dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T202209.sql`. Merged `split-trackers` into `main` (`9c86092`). Deployed without touching `vickyshub_mysql_data`. Frontend 200, `/api/health` 200, Flyway 13. All 70 recorded counts and totals matched. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
+
 ## Pending
-- D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items. `docker compose build` has not been run yet on this Tax commit.
+- None. A, B, C, and D are done.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. Stay on `split-trackers`. Leave, Health, Personal, and Tax are split.
-3. After each tracker in C: run the checks that exist, commit, and push.
-4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
-5. Stop immediately if any count, total, or figure differs.
-6. Do not claim a test passed unless it was run.
-7. Live stack from B should stay running until D.
+2. Live app is on `main` at `http://127.0.0.1:5174`.
+3. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
+4. Stop immediately if any count, total, or figure differs.
+5. Do not claim a test passed unless it was run.

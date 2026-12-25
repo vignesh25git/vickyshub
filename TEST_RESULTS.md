@@ -309,3 +309,28 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Phone menu opened. Desktop layout showed the sidebar.
 - Live Tax counts and money stayed at the recorded figures.
 
+## D — merge and deploy
+
+Commands:
+
+```
+./check.sh
+cd backend && ./mvnw test
+cd frontend && npm run build
+docker compose -f docker/docker-compose.yml --env-file docker/.env build
+docker compose -f docker/docker-compose.yml --env-file docker/.env up -d --build
+```
+
+Results:
+
+- `check.sh`: PASS
+- `./mvnw test`: 39 tests, 0 failures, 0 errors. `BUILD SUCCESS`
+- `npm run build`: PASS
+- `docker compose build`: `vickyshub-backend` and `vickyshub-frontend` built. Exit 0.
+- Backup: `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T202209.sql`
+- Merged `split-trackers` into `main` as `9c86092` and deployed. Volume `vickyshub_mysql_data` was kept.
+- After deploy: frontend 200, `/api/health` 200, Flyway 13.
+- All 70 recorded counts and totals matched.
+- `migration_run` for grocery, leave, health, persona, and tax, users 1 and 3: SUCCESS.
+- Live login page loaded at `http://127.0.0.1:5174/login`. Signed-in tracker screens on live were not opened because the live password was not used.
+
