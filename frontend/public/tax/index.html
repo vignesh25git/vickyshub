@@ -205,6 +205,7 @@
   </aside>
 
   <main class="main">
+    <div id="loadError" hidden style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#fde8e8;color:#9b1c1c;"></div>
     <div class="page-head">
       <div>
         <h1 id="pageTitle">Tax details</h1>
@@ -501,6 +502,14 @@
   }
   let db = emptyDb();
   let saveChain = Promise.resolve();
+  let taxLoaded = false;
+  function showLoadError(message) {
+    taxLoaded = false;
+    const box = document.getElementById('loadError');
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = (message || 'Could not load tax data') + ' Saving is turned off until a successful reload.';
+  }
   let slabsEditing = false;
   let propRestoreMsg = '';
   function normalizeFy(fy) {
@@ -620,7 +629,7 @@
     try {
       const res = await fetch(path(db.fy), { credentials: 'include' });
       if (res.status === 401) { location.href = '/login'; return; }
-      if (!res.ok) return;
+      if (!res.ok) { showLoadError('Could not load tax data'); return; }
       const payload = await res.json();
       if (view === 'tax' || view === 'comp' || view === 'filing') serverCompute = payload;
       if (view === 'earnings' && Array.isArray(payload)) y().months = payload;
@@ -630,9 +639,12 @@
       if (view === 'invest' && Array.isArray(payload)) db.holdings = payload;
       if (view === 'stocks' && Array.isArray(payload)) y().sales = payload;
       if (view === 'other' && Array.isArray(payload)) y().otherIncome = payload;
-    } catch { /* keep the last records */ }
+    } catch {
+      showLoadError('Could not load tax data');
+    }
   }
   function save() {
+    if (!taxLoaded) { toast('Tax data did not load. Saving is turned off.'); return; }
     serverCompute = null;
     const snapshot = JSON.stringify(db);
     saveChain = saveChain.then(() => fetch('/api/tax', {
@@ -2216,15 +2228,23 @@
   async function bootTax() {
     const me = await fetch('/api/auth/me', { credentials: 'include' });
     if (!me.ok) { location.href = '/login'; return; }
-    const res = await fetch('/api/tax', { credentials: 'include' });
-    if (res.status === 401) { location.href = '/login'; return; }
-    const parsed = await res.json();
-    db = fromSaved(parsed);
-    await loadTaxTab('tax');
-    const empty = !taxHasRecords(parsed);
-    const btn = document.getElementById('loadBackupBtn');
-    if (btn) btn.hidden = !empty;
-    bind();
+    try {
+      const res = await fetch('/api/tax', { credentials: 'include' });
+      if (res.status === 401) { location.href = '/login'; return; }
+      if (!res.ok) throw new Error('Could not load tax data');
+      const parsed = await res.json();
+      db = fromSaved(parsed);
+      taxLoaded = true;
+      await loadTaxTab('tax');
+      if (!taxLoaded) { bind(); return; }
+      const empty = !taxHasRecords(parsed);
+      const btn = document.getElementById('loadBackupBtn');
+      if (btn) btn.hidden = !empty;
+      bind();
+    } catch (err) {
+      showLoadError(err.message || 'Could not load tax data');
+      bind();
+    }
   }
   bootTax();
 })();

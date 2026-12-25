@@ -235,7 +235,7 @@ class GroceryIntegrationTest {
 		purchases.create("groceryuser", request("Rice", "80.00", "1", "kg"));
 
 		ApiException error = assertThrows(ApiException.class, () -> userAccounts.delete(doomed.getId(), "admin"));
-		assertTrue(error.getMessage().toLowerCase().contains("grocery"));
+		assertTrue(error.getMessage().toLowerCase().contains("deactivate"));
 		assertTrue(users.findById(doomed.getId()).isPresent());
 		assertEquals(1, dashboard.dashboard("groceryuser").purchaseCount());
 	}
@@ -252,8 +252,22 @@ class GroceryIntegrationTest {
 		assertEquals(0, dashboard.dashboard("migrateduser").purchaseCount());
 
 		ApiException error = assertThrows(ApiException.class, () -> userAccounts.delete(doomed.getId(), "admin"));
-		assertTrue(error.getMessage().toLowerCase().contains("grocery"));
+		assertTrue(error.getMessage().toLowerCase().contains("deactivate"));
 		assertTrue(users.findById(doomed.getId()).isPresent());
+	}
+
+	@Test
+	void deletingUserWithLeaveDataIsBlockedAndAsksToDeactivate() {
+		UserAccount doomed = users.findByUsername("leaveuser").orElseGet(() -> saveUser("leaveuser"));
+		jdbc.update("""
+				insert into `leave`.holiday (user_id, name, holiday_date, type)
+				values (?, 'Test holiday', '2026-01-26', 'public')
+				""", doomed.getId());
+
+		ApiException error = assertThrows(ApiException.class, () -> userAccounts.delete(doomed.getId(), "admin"));
+		assertTrue(error.getMessage().toLowerCase().contains("deactivate"));
+		assertTrue(users.findById(doomed.getId()).isPresent());
+		jdbc.update("delete from `leave`.holiday where user_id = ?", doomed.getId());
 	}
 
 	@Test

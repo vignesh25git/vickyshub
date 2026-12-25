@@ -66,11 +66,17 @@ public class DataMigrationService implements ApplicationRunner {
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		copyUsers();
-		copyLeave();
-		copyHealth();
-		copyPersonal();
-		copyTax();
+		try {
+			copyUsers();
+			copyLeave();
+			copyHealth();
+			copyPersonal();
+			copyTax();
+		}
+		catch (RuntimeException ex) {
+			org.slf4j.LoggerFactory.getLogger(DataMigrationService.class)
+					.error("Startup data copy did not finish. The app will still start.", ex);
+		}
 	}
 
 	private void copyUsers() {

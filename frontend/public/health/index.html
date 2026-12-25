@@ -396,6 +396,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);displ
 
 <!-- MAIN -->
 <main class="main-content">
+  <div id="loadError" hidden class="alert alert-danger"></div>
   <div class="page-header">
     <div><h1 class="page-title" id="pageTitle">Dashboard</h1><p class="page-sub" id="pageDate"></p></div>
     <div id="headerActions"></div>
@@ -815,6 +816,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);displ
 'use strict';
 const STORE={keys:{}};
 let saveChain=Promise.resolve();
+let healthLoaded=false;
+function showLoadError(message){
+  healthLoaded=false;
+  const box=document.getElementById('loadError');
+  if(!box)return;
+  box.hidden=false;
+  box.textContent=(message||'Could not load health data')+' Saving is turned off until a successful reload.';
+}
 const HEALTH_PATH={
   'mht-visits':'/api/mothers-health/visits',
   'mht-medicines':'/api/mothers-health/medicines',
@@ -823,6 +832,7 @@ const HEALTH_PATH={
   'mht-vitals':'/api/mothers-health/vitals'
 };
 function persistHealth(key){
+  if(!healthLoaded){showToast('Health data did not load. Saving is turned off.','error');return;}
   const path=HEALTH_PATH[key];
   if(!path)return;
   saveChain=saveChain.then(()=>fetch(path,{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(STORE.keys[key]||[])})).then(res=>{
@@ -1992,14 +2002,21 @@ const Vitals={
 async function bootHealth(){
   const me=await fetch('/api/auth/me',{credentials:'include'});
   if(!me.ok){location.href='/login';return;}
-  const res=await fetch('/api/mothers-health',{credentials:'include'});
-  if(res.status===401){location.href='/login';return;}
-  const parsed=await res.json();
-  STORE.keys=(parsed&&parsed.keys&&typeof parsed.keys==='object')?parsed.keys:{};
-  const empty=['mht-visits','mht-medicines','mht-schedule','mht-inventory','mht-vitals'].every(k=>!Array.isArray(STORE.keys[k])||STORE.keys[k].length===0);
-  const btn=document.getElementById('loadBackupBtn');
-  if(btn)btn.hidden=!empty;
-  App.init();
+  try{
+    const res=await fetch('/api/mothers-health',{credentials:'include'});
+    if(res.status===401){location.href='/login';return;}
+    if(!res.ok)throw new Error('Could not load health data');
+    const parsed=await res.json();
+    STORE.keys=(parsed&&parsed.keys&&typeof parsed.keys==='object')?parsed.keys:{};
+    healthLoaded=true;
+    const empty=['mht-visits','mht-medicines','mht-schedule','mht-inventory','mht-vitals'].every(k=>!Array.isArray(STORE.keys[k])||STORE.keys[k].length===0);
+    const btn=document.getElementById('loadBackupBtn');
+    if(btn)btn.hidden=!empty;
+    App.init();
+  }catch(err){
+    showLoadError(err.message||'Could not load health data');
+    App.init();
+  }
 }
 document.addEventListener('DOMContentLoaded',()=>{bootHealth();});
 </script>

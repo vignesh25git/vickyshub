@@ -783,6 +783,7 @@
   </aside>
 
   <main class="main">
+    <div id="loadError" hidden style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#fde8e8;color:#9b1c1c;"></div>
     <section class="view active" id="view-dashboard">
       <div class="page-header">
         <div>
@@ -1224,6 +1225,15 @@
         return merged;
     }
 
+    let personalLoaded = false;
+    function showLoadError(message) {
+      personalLoaded = false;
+      const box = document.getElementById('loadError');
+      if (!box) return;
+      box.hidden = false;
+      box.textContent = (message || 'Could not load personal data') + ' Saving is turned off until a successful reload.';
+    }
+
     async function load() {
       try {
         const res = await fetch('/api/personal', { credentials: 'include' });
@@ -1233,9 +1243,11 @@
         }
         if (!res.ok) throw new Error('Could not load personal data');
         const parsed = await res.json();
+        personalLoaded = true;
         if (!parsed || Object.keys(parsed).length === 0) return defaultData();
         return mergeSaved(parsed);
-      } catch {
+      } catch (err) {
+        showLoadError(err.message || 'Could not load personal data');
         return defaultData();
       }
     }
@@ -1412,6 +1424,10 @@
     }
 
     function save() {
+      if (!personalLoaded) {
+        toast('Personal data did not load. Saving is turned off.');
+        return;
+      }
       ensureUtilityFamilies();
       ensureSubFamilies();
       linkOrphanTaxFamilies();
