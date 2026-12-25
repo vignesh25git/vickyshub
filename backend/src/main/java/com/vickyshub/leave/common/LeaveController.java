@@ -182,6 +182,11 @@ public class LeaveController {
 		return leave.reports(authentication.getName(), year);
 	}
 
+	@GetMapping("/export")
+	public LeaveDocumentDto export(Authentication authentication) {
+		return leave.document(authentication.getName());
+	}
+
 	@PostMapping("/backup")
 	public LeaveDocumentDto loadBackup(Authentication authentication, @RequestBody LeaveBackupRequest request) {
 		return leave.replaceFromBackup(authentication.getName(), request);

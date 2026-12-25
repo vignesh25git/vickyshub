@@ -26,6 +26,15 @@ public class BackupService {
 		this.corrections = corrections;
 	}
 
+	@Transactional(readOnly = true)
+	public BackupRequest export(String username) {
+		List<PurchaseRequest> rows = purchases.list(username, null).purchases().stream()
+				.map(row -> new PurchaseRequest(
+						row.item(), row.price(), row.qty(), row.unit(), row.date(), row.store()))
+				.toList();
+		return new BackupRequest(rows, corrections.okPairKeys(username));
+	}
+
 	@Transactional
 	public void load(String username, BackupRequest request) {
 		List<PurchaseRequest> clean = validateAll(request);

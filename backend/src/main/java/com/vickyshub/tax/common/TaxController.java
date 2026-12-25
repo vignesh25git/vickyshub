@@ -246,6 +246,11 @@ public class TaxController {
 		return tax.saveRule(authentication.getName(), fy, body);
 	}
 
+	@GetMapping("/export")
+	public TaxDocumentDto export(Authentication authentication) {
+		return tax.document(authentication.getName());
+	}
+
 	@PostMapping("/backup")
 	public TaxDocumentDto backup(Authentication authentication, @RequestBody TaxDocumentDto body) {
 		return tax.replaceFromBackup(authentication.getName(), body);

@@ -398,6 +398,11 @@ public class PersonalController {
 		return personal.graphs(authentication.getName(), month);
 	}
 
+	@GetMapping("/export")
+	public PersonalDocumentDto export(Authentication authentication) {
+		return personal.document(authentication.getName());
+	}
+
 	@PostMapping("/backup")
 	public PersonalDocumentDto backup(Authentication authentication, @RequestBody PersonalDocumentDto body) {
 		return personal.replaceFromBackup(authentication.getName(), body);

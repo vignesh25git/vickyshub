@@ -46,6 +46,16 @@ public class CorrectionService {
 		this.matcher = matcher;
 	}
 
+	@Transactional(readOnly = true)
+	public List<String> okPairKeys(String username) {
+		Long userId = users.idOf(username);
+		List<String> keys = new ArrayList<>();
+		for (CorrectionPair pair : pairs.findByUserId(userId)) {
+			keys.add(pairKey(pair.getLeftItem().getName(), pair.getRightItem().getName()));
+		}
+		return keys;
+	}
+
 	public CorrectionResponse list(String username) {
 		Long userId = users.idOf(username);
 		List<Purchase> rows = purchases.findAllForUser(userId);

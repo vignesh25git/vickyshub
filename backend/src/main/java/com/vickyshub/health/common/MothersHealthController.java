@@ -152,6 +152,11 @@ public class MothersHealthController {
 		health.deleteVital(authentication.getName(), code);
 	}
 
+	@GetMapping("/export")
+	public HealthDocumentDto export(Authentication authentication) {
+		return health.document(authentication.getName());
+	}
+
 	@PostMapping("/backup")
 	public HealthDocumentDto backup(Authentication authentication, @RequestBody HealthBackupRequest request) {
 		return health.replaceAll(authentication.getName(), request);

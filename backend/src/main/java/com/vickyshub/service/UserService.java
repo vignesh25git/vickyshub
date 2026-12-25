@@ -15,6 +15,7 @@ import com.vickyshub.entity.Role;
 import com.vickyshub.entity.UserAccount;
 import com.vickyshub.exception.ApiException;
 import com.vickyshub.repository.UserAccountRepository;
+import com.vickyshub.security.SessionEndService;
 
 @Service
 public class UserService {
@@ -22,11 +23,17 @@ public class UserService {
 	private final UserAccountRepository users;
 	private final PasswordEncoder passwords;
 	private final UserTrackerData trackerData;
+	private final SessionEndService sessions;
 
-	public UserService(UserAccountRepository users, PasswordEncoder passwords, UserTrackerData trackerData) {
+	public UserService(
+			UserAccountRepository users,
+			PasswordEncoder passwords,
+			UserTrackerData trackerData,
+			SessionEndService sessions) {
 		this.users = users;
 		this.passwords = passwords;
 		this.trackerData = trackerData;
+		this.sessions = sessions;
 	}
 
 	public List<UserResponse> list() {
@@ -89,7 +96,11 @@ public class UserService {
 		if (request.password() != null && !request.password().isBlank()) {
 			user.setPasswordHash(passwords.encode(request.password()));
 		}
-		return UserResponse.from(users.save(user));
+		UserAccount saved = users.save(user);
+		if (saved.getStatus() != AccountStatus.ACTIVE) {
+			sessions.endSessions(saved.getUsername());
+		}
+		return UserResponse.from(saved);
 	}
 
 	@Transactional

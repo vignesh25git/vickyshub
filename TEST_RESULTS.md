@@ -171,3 +171,42 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Phone layout used the collapsed menu. Desktop layout showed the same tabs.
 - Grocery still opened after Tax.
 
+## Phase 6 — security and operations
+
+Commands:
+
+```
+cd backend && mvn test
+cd frontend && npm run build
+docker compose -f docker/docker-compose.yml --env-file docker/.env build
+```
+
+Results:
+
+- `mvn test`: 35 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Exit 0.
+- `npm run build`: Vite built the frontend. Exit 0.
+- `docker compose build`: `vickyshub-backend` and `vickyshub-frontend` built. Exit 0.
+
+Failures: none.
+
+Notes:
+
+- SecurityIntegrationTest covers CSRF on login, lock after 5 failed sign-ins, ending an inactive user's session, export requiring sign-in, and admin deactivate.
+- The GroceryMigrationJobTest logs an expected error because that test forces a migration failure and asserts the job does not throw.
+- Testcontainers MySQL sometimes logs a connection retry while the container is still starting. Those tests still finished with 0 failures.
+
+Copy proof (not live):
+
+- Source copy `vickyshub_grocery_copy` on `127.0.0.1:3311` stayed at Flyway 9.
+- Live MySQL on `127.0.0.1:3308` stayed at Flyway 8.
+- A throwaway restore on `127.0.0.1:3314` stayed at Flyway 13. Grocery purchases stayed 88 after the CSRF save check.
+- Login without a CSRF token returned 403. Login with CSRF returned 200.
+- Grocery, Leave, Health, Personal, and Tax export APIs returned 200 for the signed-in throwaway user.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Sign-in succeeded with CSRF.
+- Backup & Restore downloaded Personal, Mother's Health, Tax, Grocery, and Leave exports.
+- Grocery opened with 88 purchases. Adding a purchase saved through CSRF, then deleting it restored 88 purchases, 50 items, and ₹18,562.00.
+- Phone layout used the collapsed menu.
+

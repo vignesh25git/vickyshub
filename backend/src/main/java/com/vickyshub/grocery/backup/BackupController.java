@@ -2,6 +2,7 @@ package com.vickyshub.grocery.backup;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +17,11 @@ public class BackupController {
 
 	public BackupController(BackupService backups) {
 		this.backups = backups;
+	}
+
+	@GetMapping("/export")
+	public BackupRequest export(Authentication authentication) {
+		return backups.export(authentication.getName());
 	}
 
 	@PostMapping("/backup")
