@@ -36,13 +36,19 @@ Set `SESSION_COOKIE_SECURE=true` in `docker/.env` when the site is served over H
 
 ## Back up
 
-The `backup` service writes a daily dump to `docker/backups/vickyshub-YYYY-MM-DD.sql` and keeps 14 days.
+The `backup` service writes a dump to a temporary file, then renames it to `docker/backups/vickyshub-YYYY-MM-DDTHHMMSS.sql` only after the dump succeeds. It keeps 14 days.
 
 Manual dump:
 
 ```
-docker exec vickyshub_mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --events --databases vickyshub hub persona health tax grocery `leave`' > docker/backups/vickyshub-manual.sql
+stamp=$(date +%Y-%m-%dT%H%M%S)
+tmp="docker/backups/vickyshub-${stamp}.sql.tmp"
+final="docker/backups/vickyshub-${stamp}.sql"
+mkdir -p docker/backups
+docker exec vickyshub_mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --events --databases vickyshub hub persona health tax grocery `leave`' > "$tmp" && mv "$tmp" "$final"
 ```
+
+The dump includes the `leave` database.
 
 Each signed-in person can also export one tracker from **Backup & Restore**.
 
@@ -54,7 +60,7 @@ Do not commit dumps. This repository is public.
 2. Restore into MySQL:
 
 ```
-docker exec -i vickyshub_mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < docker/backups/vickyshub-YYYY-MM-DD.sql
+docker exec -i vickyshub_mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < docker/backups/vickyshub-YYYY-MM-DDTHHMMSS.sql
 ```
 
 3. Start the backend and frontend again.
