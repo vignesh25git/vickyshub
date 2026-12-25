@@ -1,33 +1,43 @@
 # Vickyshub progress
 
-Branch: `full-refactor` (from `grocery-refactor`)
+Branch now: `full-refactor`. Next branch: `split-trackers`.
 
 ## Decisions
 - Never run `docker compose down -v`. Never delete the live volume `vickyshub_mysql_data`.
 - Never commit passwords, `.env`, dumps, or real data.
-- Existing Flyway scripts V1–V13 stay unchanged. Do not drop old tables or columns.
+- Existing Flyway scripts V1–V13 stay unchanged. Do not drop old tables or columns. `split-trackers` adds no new migrations.
 - User delete is blocked when the user still has tracker data. Deactivate instead.
-- Leave, Health, Personal, and Tax package refactors kept the old screens by wrapping large `*App.js` and markup files. That is not the final split. Those files still need Grocery-style feature classes and real JSX.
+- Leave, Health, Personal, and Tax still have large `*App.js` / markup files. Package folders alone are not the final split.
 - Daily dumps use a timestamped name, write a `.tmp` file, and rename only after success. The dump includes `leave`.
-- Live deploy happens only after an `--all-databases` dump is stored outside the repo and restored into a throwaway MySQL.
+- Live `--all-databases` dump is stored outside the repo at `/Users/vicky/vickyshub-backups/`.
 - If any tracker count, total, or figure differs after deploy, restore into a new volume with the previous code, keep the original volume untouched, and stop.
-- `split-trackers` must keep the same screens, results, and database. No new Flyway scripts.
 - Merge to `main` only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass.
 
 ## Done
-- Phases 1–6 of the first full-refactor request are on `full-refactor` at `8352a51`.
-- Grocery already follows the small-file Grocery pattern.
-- Throwaway verify containers and servers from that work were stopped. Live stack remains `vickyshub_mysql`, `vickyshub_backend`, `vickyshub_frontend`.
+- Phases 1–6 of the first full-refactor request are on `full-refactor`.
+- A: README dump includes `leave`. Backups use timestamped names, a temp file, and rename only on success. Commit `4e92ee5`.
+- B: Live dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` restored into throwaway MySQL `vickyshub_b_verify` on `127.0.0.1:3315`. Figures matched live. App user created. `full-refactor` deployed. Flyway is 13. All recorded counts and totals matched after deploy. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
+
+Recorded figures before and after deploy:
+
+- Grocery: purchase 88, item 50, price total 18562.00
+- Leave: setting 1, holiday 4, planned 24, actual 25, day_note 1
+- Health: visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00
+- Personal: setting 1, expense_category 11, expense_subcategory 59, payment_mode 11, due 0, tax_family 6, tax_payment 11, utility_family 5, utility_bill 17, subscription_family 10, subscription 11, subscription_renewal 1, expense 71, purchase 2, document 5, rental 2, rent_payment 14, credit_card 4, cc_payment 22, cc_statement_review 12, budget 17, reminder 5, todo 8
+- Personal money: expense 71228.00, purchase 14649.00, due 0.00, tax 68242.00, utility 13493.00, subscription 5517.00, rent 262658.00, budget planned 101000.00
+- Tax: setting 1, fy_rule 0, year 4, month_earning 48, definition 44, deduction 80, property 8, holding 5, sale 1, dividend 3, advance_payment 16, other_income 13
+- Tax money: earning gross 1858104.00, PF+VPF 78552.00, income tax 99270.00, property rent 3388958.00, interest 284599.00, principal 480881.00, holding cost 45394.45, sale 705.00, dividend 246.00, advance 5000.00, other income 62849.00
+- hub.users 2
 
 ## Pending
-- A: README dump includes `leave`. Backups use timestamped names, a temp file, and rename only on success.
-- B: Dump live `--all-databases` outside the repo, restore into throwaway MySQL, record all tracker figures, add env values, create the app user, deploy `full-refactor`, compare figures, and show each `migration_run` status.
-- C: Branch `split-trackers`. Split Leave, Health, Personal, and Tax into Grocery-style backend packages and real JSX. Remove `*App.js` and `*Markup` files. No `dangerouslySetInnerHTML`. All calculations in Spring. No source file over 300 lines. Same screens, results, and database. No new migrations. Tests that prove results match. `check.sh` that fails on any broken rule. Commit and push after each tracker.
+- C: Create `split-trackers` from `full-refactor`. Split Leave, then Health, then Personal, then Tax. Backend like Grocery. Real JSX. Remove `*App.js` and `*Markup`. No `dangerouslySetInnerHTML`. All calculations in Spring. No source file over 300 lines. Same screens, results, and database. Tests that prove results match. `check.sh`. Commit and push after each tracker.
 - D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. Continue the first pending item: A, then B, then C, then D.
-3. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
-4. Stop immediately if any count, total, or figure differs.
-5. Do not claim a test passed unless it was run.
+2. If B is deployed and figures matched, continue C on `split-trackers`.
+3. After each tracker in C: run the checks that exist, commit, and push.
+4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
+5. Stop immediately if any count, total, or figure differs.
+6. Do not claim a test passed unless it was run.
+7. Live stack from B should stay running until D.
