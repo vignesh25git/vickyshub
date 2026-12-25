@@ -1,13 +1,13 @@
 # Vickyshub progress
 
-Branch now: `full-refactor`. Next branch: `split-trackers`.
+Branch now: `split-trackers`. Live stack from B stays on `full-refactor` until D.
 
 ## Decisions
 - Never run `docker compose down -v`. Never delete the live volume `vickyshub_mysql_data`.
 - Never commit passwords, `.env`, dumps, or real data.
 - Existing Flyway scripts V1–V13 stay unchanged. Do not drop old tables or columns. `split-trackers` adds no new migrations.
 - User delete is blocked when the user still has tracker data. Deactivate instead.
-- Leave, Health, Personal, and Tax still have large `*App.js` / markup files. Package folders alone are not the final split.
+- Leave, Health, Personal, and Tax are done only when `*App.js` / markup files are gone, calculations live in Spring, and no source file is over 300 lines.
 - Daily dumps use a timestamped name, write a `.tmp` file, and rename only after success. The dump includes `leave`.
 - Live `--all-databases` dump is stored outside the repo at `/Users/vicky/vickyshub-backups/`.
 - If any tracker count, total, or figure differs after deploy, restore into a new volume with the previous code, keep the original volume untouched, and stop.
@@ -16,7 +16,8 @@ Branch now: `full-refactor`. Next branch: `split-trackers`.
 ## Done
 - Phases 1–6 of the first full-refactor request are on `full-refactor`.
 - A: README dump includes `leave`. Backups use timestamped names, a temp file, and rename only on success. Commit `4e92ee5`.
-- B: Live dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` restored into throwaway MySQL `vickyshub_b_verify` on `127.0.0.1:3315`. Figures matched live. App user created. `full-refactor` deployed. Flyway is 13. All recorded counts and totals matched after deploy. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
+- B: Live dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` restored into throwaway MySQL. Figures matched live. App user created. `full-refactor` deployed. Flyway is 13. All recorded counts and totals matched after deploy. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
+- C Leave: backend split into feature controller/service/repository/entity/dto/mapper packages. Calculations stay in Spring. Frontend is real JSX. `leaveApp.js` and `LeaveMarkup.jsx` are removed. Leave source files are at most 300 lines.
 
 Recorded figures before and after deploy:
 
@@ -29,13 +30,21 @@ Recorded figures before and after deploy:
 - Tax money: earning gross 1858104.00, PF+VPF 78552.00, income tax 99270.00, property rent 3388958.00, interest 284599.00, principal 480881.00, holding cost 45394.45, sale 705.00, dividend 246.00, advance 5000.00, other income 62849.00
 - hub.users 2
 
+Leave checks run on `split-trackers`:
+- Leave-only rule check: PASS
+- `mvn test`: 36 tests, 0 failures
+- `npm run build`: PASS
+- Throwaway restore of the B dump: Leave counts stayed setting 1, holiday 4, planned 24, actual 25, day_note 1. Dashboard CL/EL/SL available matched overview. Planning board 24 rows / 29.5 working days. Actual board 25 rows / 24.5 days.
+- Browser on throwaway copy: Dashboard, Balances, Calendar, Planning, Actual Leaves, Holidays, Reports, Settings, day modal, settings modal, and phone menu.
+
 ## Pending
-- C: Create `split-trackers` from `full-refactor`. Split Leave, then Health, then Personal, then Tax. Backend like Grocery. Real JSX. Remove `*App.js` and `*Markup`. No `dangerouslySetInnerHTML`. All calculations in Spring. No source file over 300 lines. Same screens, results, and database. Tests that prove results match. `check.sh`. Commit and push after each tracker.
+- C: Split Health, then Personal, then Tax the same way. Commit and push after each tracker.
+- `check.sh` currently fails because Health, Personal, and Tax still have `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
 - D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. If B is deployed and figures matched, continue C on `split-trackers`.
+2. Stay on `split-trackers`. Leave is split. Continue with Health.
 3. After each tracker in C: run the checks that exist, commit, and push.
 4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
 5. Stop immediately if any count, total, or figure differs.

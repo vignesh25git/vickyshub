@@ -1,0 +1,206 @@
+    .leave-app .modal-panel {
+      position: relative;
+      width: min(560px, 100%);
+      max-height: min(90vh, 820px);
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      animation: scaleIn 260ms var(--ease);
+    }
+
+    .leave-app .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    .leave-app .modal-body {
+      padding: 18px;
+    }
+
+    .leave-app .modal-date {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .leave-app .modal-meta {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    /* ---------- Toast / Footer ---------- */
+
+    .leave-app .toast-region {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    .leave-app .toast {
+      pointer-events: auto;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: toastIn 280ms var(--ease);
+    }
+
+    .leave-app .toast.success { box-shadow: inset 3px 0 0 var(--success); }
+    .leave-app .toast.error { box-shadow: inset 3px 0 0 var(--danger); }
+    .leave-app .toast.warning { box-shadow: inset 3px 0 0 var(--warning); }
+
+    .leave-app .app-footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    /* ---------- Animations ---------- */
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .leave-app .month-card:nth-child(1) { animation-delay: 20ms; }
+    .leave-app .month-card:nth-child(2) { animation-delay: 40ms; }
+    .leave-app .month-card:nth-child(3) { animation-delay: 60ms; }
+    .leave-app .month-card:nth-child(4) { animation-delay: 80ms; }
+    .leave-app .month-card:nth-child(5) { animation-delay: 100ms; }
+    .leave-app .month-card:nth-child(6) { animation-delay: 120ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .leave-app *, .leave-app *::before, .leave-app *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 1100px) {
+      .leave-app .balance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .leave-app .widgets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .leave-app .year-calendar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .leave-app .nav-toggle { display: inline-flex; }
+
+      .leave-app .main-nav {
+        position: absolute;
+        top: var(--header-h);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 10px;
+        gap: 4px;
+        display: none;
+        box-shadow: var(--shadow);
+      }
+
+      .leave-app .main-nav.open { display: flex; }
+
+      .leave-app .nav-link {
+        text-align: left;
+        padding: 12px 14px;
+      }
+
+      .leave-app .brand-tagline { display: none; }
+
+      .leave-app .header-inner { position: relative; }
+
+      .leave-app .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .leave-app .calc-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .leave-app .app-main { padding: 18px 14px 36px; }
+
+      .leave-app .balance-grid, .leave-app .widgets-grid, .leave-app .charts-grid, .leave-app .year-calendar {
+        grid-template-columns: 1fr;
+      }
+
+      .leave-app .stat-row {
+        grid-template-columns: 1fr;
+      }
+
+      .leave-app .view-header {
+        align-items: flex-start;
+      }
+
+      .leave-app #btn-quick-add span, .leave-app #btn-quick-add {
+        font-size: 0.8rem;
+      }
+    }
+  
+.leave-app { min-height: 100vh; }
+.leave-env { position: fixed; right: 12px; bottom: 12px; z-index: 80; }
+.leave-load-error {
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
