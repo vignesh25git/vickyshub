@@ -19,6 +19,7 @@ Branch now: `split-trackers`. Live stack from B stays on `full-refactor` until D
 - B: Live dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` restored into throwaway MySQL. Figures matched live. App user created. `full-refactor` deployed. Flyway is 13. All recorded counts and totals matched after deploy. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
 - C Leave: backend split into feature controller/service/repository/entity/dto/mapper packages. Calculations stay in Spring. Frontend is real JSX. `leaveApp.js` and `LeaveMarkup.jsx` are removed. Leave source files are at most 300 lines.
 - C Health: backend split into feature packages. Calculations stay in Spring (`HealthCalc`). Frontend is real JSX. `healthApp.js` and `healthMarkup.html` are removed. Health source files are at most 300 lines.
+- C Personal: backend split into feature packages. Calculations stay in Spring (`PersonalCalc`, board APIs). Frontend is real JSX. `personalApp.js` and `personalMarkup.html` are removed. Personal source files are at most 300 lines.
 
 Recorded figures before and after deploy:
 
@@ -47,14 +48,23 @@ Health checks run on `split-trackers`:
 - Browser on throwaway copy: Dashboard, Doctor Visits (search Bhanu), Medicines Active 13 / Stopped 13, Daily Schedule 0 of 10, Inventory, Monthly Planner, Low Stock Alerts Foracart 3/5, Vitals, Reports cards, Add Visit cancel, phone menu, desktop layout.
 - Live Health counts after Health work stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
 
+Personal checks run on `split-trackers`:
+- Personal-only rule check: PASS
+- `mvn test`: 38 tests, 0 failures
+- `npm run build`: PASS
+- Throwaway restore of the B dump: Personal counts and money matched the recorded figures.
+- Throwaway board API: document counts matched. Expense sum 71228.0. Dashboard overdue 1, soon 3, monthSpend 899.0, monthExpenseCount 1, subMonthly 200, activeSubCount 4. Tax loggedTotal 68242.0 / 11 entries. Utilities active 5, monthEstimate 2183, next due 2026-12-25 Amma Mobile 199, soon 2. Rentals 2/2 collected. Cards 4 unpaid. Budget planned 69000 actual 899. Graphs monthTotal 899 yearTotal 69430.
+- Browser on throwaway copy: Dashboard, Todo (Today / Todo / Buy list), Tax ₹68,242 / 11 entries, Utility bills 5 active / ₹2,183, Subscriptions Entertainment and Education, Expenses ₹899, Budget Plan ₹69,000 / ₹899, Expense Graph ₹899 / ₹69,430 / ₹5,786 avg, Purchases 2 / ₹14,649, Insurance & Docs 5, Rentals 2/2, Credit Cards 4 / 22 payments, Reminders 5 done, Dues empty, Settings 11 categories and 11 payment modes, Add Expense cancel, 30-day upcoming, phone menu, desktop layout.
+- Live Personal counts and money after Personal work stayed at the recorded figures.
+
 ## Pending
-- C: Split Personal, then Tax the same way. Commit and push after each tracker.
-- `check.sh` currently fails because Personal and Tax still have `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
+- C: Split Tax the same way. Commit and push after Tax.
+- `check.sh` currently fails because Tax still has `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
 - D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. Stay on `split-trackers`. Leave and Health are split. Continue with Personal.
+2. Stay on `split-trackers`. Leave, Health, and Personal are split. Continue with Tax.
 3. After each tracker in C: run the checks that exist, commit, and push.
 4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
 5. Stop immediately if any count, total, or figure differs.

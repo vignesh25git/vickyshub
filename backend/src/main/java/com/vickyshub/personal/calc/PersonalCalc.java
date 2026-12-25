@@ -1,4 +1,4 @@
-package com.vickyshub.personal.common;
+package com.vickyshub.personal.calc;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -10,41 +10,41 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import com.vickyshub.personal.card.CardCycleDto;
+import org.springframework.stereotype.Component;
+
+import com.vickyshub.personal.subscription.SubscriptionDto;
 import com.vickyshub.personal.tax.TaxDto;
 import com.vickyshub.personal.utility.UtilityDto;
 
-final class PersonalCalc {
+@Component
+public class PersonalCalc {
 
-	static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
+	public static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
 
-	private PersonalCalc() {
-	}
-
-	static LocalDate today() {
+	public LocalDate today() {
 		return LocalDate.now(ZONE);
 	}
 
-	static String todayKey() {
+	public String todayKey() {
 		return today().toString();
 	}
 
-	static String currentMonth() {
+	public String currentMonth() {
 		return todayKey().substring(0, 7);
 	}
 
-	static Integer daysUntil(LocalDate date) {
+	public Integer daysUntil(LocalDate date) {
 		if (date == null) {
 			return null;
 		}
 		return (int) ChronoUnit.DAYS.between(today(), date);
 	}
 
-	static Integer daysUntil(String date) {
+	public Integer daysUntil(String date) {
 		return daysUntil(parseDate(date));
 	}
 
-	static LocalDate parseDate(String value) {
+	public LocalDate parseDate(String value) {
 		if (value == null || value.isBlank()) {
 			return null;
 		}
@@ -56,19 +56,19 @@ final class PersonalCalc {
 		}
 	}
 
-	static String dateText(LocalDate date) {
+	public String dateText(LocalDate date) {
 		return date == null ? "" : date.toString();
 	}
 
-	static boolean oneTime(String cycle) {
+	public boolean oneTime(String cycle) {
 		return "onetime".equals(cycle) || "one-time".equals(cycle) || "once".equals(cycle);
 	}
 
-	static boolean prepaid(String cycle) {
+	public boolean prepaid(String cycle) {
 		return "prepaid".equals(cycle) || "prepaid30".equals(cycle);
 	}
 
-	static int cycleMonths(String cycle) {
+	public int cycleMonths(String cycle) {
 		if (oneTime(cycle)) {
 			return 0;
 		}
@@ -84,7 +84,7 @@ final class PersonalCalc {
 		return 1;
 	}
 
-	static LocalDate nextFromCycle(LocalDate from, String cycle, int days) {
+	public LocalDate nextFromCycle(LocalDate from, String cycle, int days) {
 		if (from == null || oneTime(cycle)) {
 			return null;
 		}
@@ -94,11 +94,11 @@ final class PersonalCalc {
 		return from.plusMonths(cycleMonths(cycle));
 	}
 
-	static LocalDate addMonths(LocalDate date, int months) {
+	public LocalDate addMonths(LocalDate date, int months) {
 		return date == null ? null : date.plusMonths(months);
 	}
 
-	static LocalDate addYears(LocalDate date, BigDecimal years) {
+	public LocalDate addYears(LocalDate date, BigDecimal years) {
 		if (date == null || years == null || years.compareTo(BigDecimal.ZERO) <= 0) {
 			return null;
 		}
@@ -106,18 +106,18 @@ final class PersonalCalc {
 		return date.plusMonths(months);
 	}
 
-	static boolean halfYearTax(String type) {
+	public boolean halfYearTax(String type) {
 		return "Property tax".equals(type) || "Water tax".equals(type);
 	}
 
-	static String fyLabel(Integer fyStart) {
+	public String fyLabel(Integer fyStart) {
 		if (fyStart == null || fyStart <= 0) {
 			return "";
 		}
 		return "FY " + fyStart + "–" + String.valueOf(fyStart + 1).substring(2);
 	}
 
-	static String taxPeriodLabel(Integer fyStart, String half, String type) {
+	public String taxPeriodLabel(Integer fyStart, String half, String type) {
 		if (fyStart == null) {
 			return "";
 		}
@@ -128,98 +128,33 @@ final class PersonalCalc {
 		return fyLabel(fyStart);
 	}
 
-	static String taxHalfEnd(Integer fyStart, String half) {
+	public String taxHalfEnd(Integer fyStart, String half) {
 		if (fyStart == null) {
 			return "";
 		}
 		return "H2".equals(half) ? (fyStart + 1) + "-03-31" : fyStart + "-09-30";
 	}
 
-	static int indianFyStartYear(LocalDate date) {
+	public int indianFyStartYear(LocalDate date) {
 		LocalDate ref = date == null ? today() : date;
 		return ref.getMonthValue() >= 4 ? ref.getYear() : ref.getYear() - 1;
 	}
 
-	static String prevMonth(String ym) {
+	public String currentTaxHalf() {
+		return today().getMonthValue() >= 4 && today().getMonthValue() <= 9 ? "H1" : "H2";
+	}
+
+	public String prevMonth(String ym) {
 		YearMonth month = YearMonth.parse(ym);
 		return month.minusMonths(1).toString();
 	}
 
-	static String rentTargetMonth(String timing) {
+	public String rentTargetMonth(String timing) {
 		String ym = currentMonth();
 		return "after".equals(timing) ? prevMonth(ym) : ym;
 	}
 
-	static boolean billingSpansMonths(int startDay, int endDay, int statementDay) {
-		if (startDay > endDay) {
-			return true;
-		}
-		if (startDay == 1 && endDay >= 28) {
-			return false;
-		}
-		return startDay < endDay && endDay == statementDay;
-	}
-
-	static LocalDate dateFromDay(String ym, int day) {
-		YearMonth month = YearMonth.parse(ym);
-		int dim = month.lengthOfMonth();
-		int safe = Math.min(Math.max(1, day), dim);
-		return month.atDay(safe);
-	}
-
-	static CardCycleDto billingPeriod(int startDay, int endDay, int statementDay, String periodKey) {
-		String ym = periodKey == null || periodKey.isBlank() ? currentMonth() : periodKey;
-		LocalDate start;
-		LocalDate end;
-		if (billingSpansMonths(startDay, endDay, statementDay)) {
-			start = dateFromDay(prevMonth(ym), startDay);
-			end = dateFromDay(ym, endDay);
-		}
-		else {
-			start = dateFromDay(ym, startDay);
-			end = dateFromDay(ym, endDay);
-		}
-		return new CardCycleDto(ym, "", "", start.toString(), end.toString());
-	}
-
-	static CardCycleDto openCycle(
-			String cardCode,
-			int statementDay,
-			int graceDays,
-			int startDay,
-			int endDay,
-			List<String> paidPeriods) {
-		LocalDate today = today();
-		for (int off = -2; off <= 3; off++) {
-			YearMonth month = YearMonth.from(today).plusMonths(off);
-			String ym = month.toString();
-			LocalDate stmt = dateFromDay(ym, statementDay);
-			LocalDate due = stmt.plusDays(graceDays);
-			if (paidPeriods.contains(ym)) {
-				continue;
-			}
-			Integer left = daysUntil(due);
-			if (left != null && left >= -60) {
-				return cycleMap(ym, stmt, due, startDay, endDay, statementDay);
-			}
-		}
-		String ym = YearMonth.from(today).toString();
-		LocalDate stmt = dateFromDay(ym, statementDay);
-		return cycleMap(ym, stmt, stmt.plusDays(graceDays), startDay, endDay, statementDay);
-	}
-
-	private static CardCycleDto cycleMap(
-			String ym,
-			LocalDate stmt,
-			LocalDate due,
-			int startDay,
-			int endDay,
-			int statementDay) {
-		CardCycleDto period = billingPeriod(startDay, endDay, statementDay, ym);
-		return new CardCycleDto(ym, stmt.toString(), due.toString(), period.billingStart(), period.billingEnd());
-	}
-
-	static String utilRole(UtilityDto bill, List<UtilityDto> family) {
+	public String utilRole(UtilityDto bill, List<UtilityDto> family) {
 		List<UtilityDto> ordered = new ArrayList<>(family);
 		ordered.sort(Comparator.comparing(row -> {
 			String start = row.startDate() == null || row.startDate().isBlank() ? nvl(row.lastPaid()) : row.startDate();
@@ -258,7 +193,7 @@ final class PersonalCalc {
 		return "current";
 	}
 
-	static boolean currentTax(TaxDto tax, List<TaxDto> family) {
+	public boolean currentTax(TaxDto tax, List<TaxDto> family) {
 		if (family.size() <= 1) {
 			return true;
 		}
@@ -268,11 +203,38 @@ final class PersonalCalc {
 		return nvl(tax.id()).equals(nvl(latest.id()));
 	}
 
-	private static String nvl(String value) {
-		return value == null ? "" : value;
+	public boolean currentSub(SubscriptionDto sub) {
+		String status = nvl(sub.status());
+		return !"paused".equals(status) && !"ended".equals(status) && !"stopped".equals(status);
 	}
 
-	static BigDecimal money(Object value) {
+	public boolean currentUtil(UtilityDto util) {
+		String status = nvl(util.status());
+		return !"paused".equals(status) && !"ended".equals(status) && !"stopped".equals(status)
+				&& !"superseded".equals(util.role());
+	}
+
+	public int utilDays(UtilityDto util) {
+		if (util.validityDays() != null && util.validityDays() > 0) {
+			return util.validityDays();
+		}
+		if ("prepaid30".equals(util.cycle())) {
+			return 30;
+		}
+		return 0;
+	}
+
+	public double monthlyUtilAmount(UtilityDto util) {
+		double amt = util.amount() == null ? 0 : util.amount().doubleValue();
+		int days = utilDays(util);
+		if (prepaid(util.cycle()) && days > 0) {
+			return amt * 30d / days;
+		}
+		int months = cycleMonths(util.cycle());
+		return months <= 0 ? amt : amt / months;
+	}
+
+	public BigDecimal money(Object value) {
 		if (value == null || String.valueOf(value).isBlank()) {
 			return BigDecimal.ZERO;
 		}
@@ -284,7 +246,7 @@ final class PersonalCalc {
 		}
 	}
 
-	static double monthlySubAmount(String cycle, BigDecimal amount) {
+	public double monthlySubAmount(String cycle, BigDecimal amount) {
 		double amt = amount == null ? 0 : amount.doubleValue();
 		if (oneTime(cycle)) {
 			return 0;
@@ -299,5 +261,28 @@ final class PersonalCalc {
 			return amt / 2d;
 		}
 		return amt;
+	}
+
+	public String monthOf(String date) {
+		return date != null && date.length() >= 7 ? date.substring(0, 7) : "";
+	}
+
+	public boolean within(String date, int days) {
+		Integer left = daysUntil(date);
+		return left != null && left <= days;
+	}
+
+	public boolean overdueDate(String date) {
+		Integer left = daysUntil(date);
+		return left != null && left < 0;
+	}
+
+	public boolean dueOrOverdue(String date) {
+		Integer left = daysUntil(date);
+		return left != null && left <= 0;
+	}
+
+	public String nvl(String value) {
+		return value == null ? "" : value;
 	}
 }

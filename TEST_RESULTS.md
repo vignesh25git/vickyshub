@@ -241,3 +241,36 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Phone menu opened. Desktop layout showed the visits search box.
 - Live Health counts stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
 
+## split-trackers — Personal
+
+Commands:
+
+```
+Personal-only rule check
+cd backend && ./mvnw test
+cd frontend && npm run build
+```
+
+Results:
+
+- Personal-only rule check: PASS. `personalApp.js` and `personalMarkup.html` are gone. No `dangerouslySetInnerHTML`. Personal source files are at most 300 lines.
+- `./mvnw test`: 38 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Includes `PersonalBoardMatchTest`.
+- `npm run build`: Vite built the frontend. Exit 0.
+
+Copy proof (not live):
+
+- Throwaway restore of `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` on `127.0.0.1:3318`. Personal counts stayed setting 1, expense_category 11, expense_subcategory 59, payment_mode 11, due 0, tax_family 6, tax_payment 11, utility_family 5, utility_bill 17, subscription_family 10, subscription 11, subscription_renewal 1, expense 71, purchase 2, document 5, rental 2, rent_payment 14, credit_card 4, cc_payment 22, cc_statement_review 12, budget 17, reminder 5, todo 8.
+- Personal money stayed expense 71228.00, purchase 14649.00, due 0.00, tax 68242.00, utility 13493.00, subscription 5517.00, rent 262658.00, budget planned 101000.00.
+- Board API: dashboard overdue 1, soon 3, monthSpend 899.0, 1 expense, subMonthly 200, 4 active. Tax logged 68242.0 / 11. Utilities active 5, month estimate 2183, next due 2026-12-25 Amma Mobile 199. Rentals 2/2. Cards 4. Budget planned 69000 actual 899. Graphs month 899 year 69430.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Dashboard overdue 1, 3 due in 7 days, month spent ₹899, subs ₹200 / 4 active. Attention listed Advance Tax, Amma Mobile, Hathway Internet. 30-day upcoming added ICICI, Icloud, BSNL Landline.
+- Todo Today showed the overdue tax and Amma Mobile. Todo All showed Hair Cut. Buy list All showed 7 items.
+- Tax showed ₹68,242 / 11 entries. Utility bills showed 5 active / ₹2,183. Subscriptions showed Entertainment and Education.
+- Expenses December 2026 showed ₹899 / 1 entry. Budget Plan showed planned ₹69,000 and actual ₹899. Expense Graph showed ₹899, ₹69,430, and ₹5,786 avg.
+- Purchases listed Chair ₹14,250 and Mosquito Bat ₹399. Insurance & Docs listed 5 documents. Rentals showed 2 flats, 2/2 collected. Credit Cards showed 4 cards and 22 payments.
+- Reminders All listed 5 done items. Dues was empty. Settings listed 11 categories and 11 payment modes. Add Expense opened and Cancel closed it.
+- Phone menu opened. Desktop layout showed the sidebar.
+- Live Personal counts and money stayed at the recorded figures.
+

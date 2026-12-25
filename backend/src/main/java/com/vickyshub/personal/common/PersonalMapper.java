@@ -46,11 +46,18 @@ import com.vickyshub.personal.tax.TaxDto;
 import com.vickyshub.personal.tax.TaxPayment;
 import com.vickyshub.personal.todo.Todo;
 import com.vickyshub.personal.todo.TodoDto;
+import com.vickyshub.personal.calc.PersonalCalc;
 import com.vickyshub.personal.utility.UtilityBill;
 import com.vickyshub.personal.utility.UtilityDto;
 
 @Component
 public class PersonalMapper {
+
+	private final PersonalCalc calc;
+
+	public PersonalMapper(PersonalCalc calc) {
+		this.calc = calc;
+	}
 
 	public DueDto toDue(Due row) {
 		return new DueDto(row.getCode(), row.getTitle(), nvl(row.getPerson()), money(row.getAmount()),
@@ -101,7 +108,7 @@ public class PersonalMapper {
 		return new RentalDto(row.getCode(), row.getTitle(), nvl(row.getTenant()), nvl(row.getPhone()), money(row.getRentAmount()),
 				money(row.getAmount()), row.getRentTiming(), row.getDueDay(), dateText(row.getAgreementStart()),
 				row.getAgreementMonths(), dateText(row.getAgreementEnd()), row.getStatus(), nvl(row.getNotes()),
-				PersonalCalc.rentTargetMonth(row.getRentTiming()));
+				calc.rentTargetMonth(row.getRentTiming()));
 	}
 
 	public RentPaymentDto toRentPayment(RentPayment row, String rentalCode) {
@@ -180,11 +187,11 @@ public class PersonalMapper {
 	}
 
 	public LocalDate date(String value) {
-		return PersonalCalc.parseDate(value);
+		return calc.parseDate(value);
 	}
 
 	public String dateText(LocalDate date) {
-		return PersonalCalc.dateText(date);
+		return calc.dateText(date);
 	}
 
 	public Instant instant(String value) {

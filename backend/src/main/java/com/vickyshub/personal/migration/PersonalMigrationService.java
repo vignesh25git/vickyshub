@@ -1,12 +1,10 @@
 package com.vickyshub.personal.migration;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +36,7 @@ public class PersonalMigrationService {
 	private final PersonalMigrationStatusService status;
 	private final PersonalStateRepository states;
 	private final PersonalService personal;
-	private final JdbcTemplate jdbc;
+	private final PersonalMigrationCounts counts;
 	private final ObjectMapper mapper;
 
 	public PersonalMigrationService(
@@ -47,14 +45,14 @@ public class PersonalMigrationService {
 			PersonalMigrationStatusService status,
 			PersonalStateRepository states,
 			PersonalService personal,
-			JdbcTemplate jdbc,
+			PersonalMigrationCounts counts,
 			ObjectMapper mapper) {
 		this.users = users;
 		this.runs = runs;
 		this.status = status;
 		this.states = states;
 		this.personal = personal;
-		this.jdbc = jdbc;
+		this.counts = counts;
 		this.mapper = mapper;
 	}
 
@@ -99,64 +97,64 @@ public class PersonalMigrationService {
 
 	@Transactional
 	public Result migrateInTransaction(Long userId, boolean jsonImportDone, List<PersonalMigrationSkip> skipRows) {
-		TableCounts before = tableCounts(userId);
+		PersonalMigrationCounts.TableCounts before = counts.tableCounts(userId);
 		boolean imported = false;
-		TableCounts expected = before;
+		PersonalMigrationCounts.TableCounts expected = before;
 		if (!jsonImportDone && before.recordTotal() == 0) {
 			PersonalDocumentDto json = readJson(userId, skipRows);
 			if (json != null) {
-				expected = jsonCounts(json);
+				expected = counts.jsonCounts(json);
 				UserAccount user = users.findById(userId).orElseThrow();
 				personal.replaceFromBackup(user.getUsername(), json);
 				imported = true;
 			}
 		}
-		TableCounts after = tableCounts(userId);
+		PersonalMigrationCounts.TableCounts after = counts.tableCounts(userId);
 		if (!expected.sameRecords(after)) {
 			throw new IllegalStateException(
 					"Personal counts differ for user " + userId
-							+ ": dues " + expected.due + " vs " + after.due
-							+ ", taxes " + expected.tax + " vs " + after.tax
-							+ ", utilities " + expected.utility + " vs " + after.utility
-							+ ", subscriptions " + expected.subscription + " vs " + after.subscription
-							+ ", expenses " + expected.expense + " vs " + after.expense
-							+ ", purchases " + expected.purchase + " vs " + after.purchase
-							+ ", documents " + expected.document + " vs " + after.document
-							+ ", rentals " + expected.rental + " vs " + after.rental
-							+ ", cards " + expected.card + " vs " + after.card
-							+ ", budgets " + expected.budget + " vs " + after.budget
-							+ ", reminders " + expected.reminder + " vs " + after.reminder
-							+ ", todos " + expected.todo + " vs " + after.todo
-							+ ", expense total " + expected.expenseTotal + " vs " + after.expenseTotal
-							+ ", purchase total " + expected.purchaseTotal + " vs " + after.purchaseTotal
-							+ ", due total " + expected.dueTotal + " vs " + after.dueTotal
-							+ ", tax total " + expected.taxTotal + " vs " + after.taxTotal
-							+ ", utility total " + expected.utilityTotal + " vs " + after.utilityTotal
-							+ ", subscription total " + expected.subscriptionTotal + " vs " + after.subscriptionTotal
-							+ ", rent total " + expected.rentTotal + " vs " + after.rentTotal
-							+ ", budget total " + expected.budgetTotal + " vs " + after.budgetTotal);
+							+ ": dues " + expected.due() + " vs " + after.due()
+							+ ", taxes " + expected.tax() + " vs " + after.tax()
+							+ ", utilities " + expected.utility() + " vs " + after.utility()
+							+ ", subscriptions " + expected.subscription() + " vs " + after.subscription()
+							+ ", expenses " + expected.expense() + " vs " + after.expense()
+							+ ", purchases " + expected.purchase() + " vs " + after.purchase()
+							+ ", documents " + expected.document() + " vs " + after.document()
+							+ ", rentals " + expected.rental() + " vs " + after.rental()
+							+ ", cards " + expected.card() + " vs " + after.card()
+							+ ", budgets " + expected.budget() + " vs " + after.budget()
+							+ ", reminders " + expected.reminder() + " vs " + after.reminder()
+							+ ", todos " + expected.todo() + " vs " + after.todo()
+							+ ", expense total " + expected.expenseTotal() + " vs " + after.expenseTotal()
+							+ ", purchase total " + expected.purchaseTotal() + " vs " + after.purchaseTotal()
+							+ ", due total " + expected.dueTotal() + " vs " + after.dueTotal()
+							+ ", tax total " + expected.taxTotal() + " vs " + after.taxTotal()
+							+ ", utility total " + expected.utilityTotal() + " vs " + after.utilityTotal()
+							+ ", subscription total " + expected.subscriptionTotal() + " vs " + after.subscriptionTotal()
+							+ ", rent total " + expected.rentTotal() + " vs " + after.rentTotal()
+							+ ", budget total " + expected.budgetTotal() + " vs " + after.budgetTotal());
 		}
 		return new Result(new PersonalMigrationStatusService.Counts(
-				before.due, after.due,
-				before.tax, after.tax,
-				before.utility, after.utility,
-				before.subscription, after.subscription,
-				before.expense, after.expense,
-				before.purchase, after.purchase,
-				before.document, after.document,
-				before.rental, after.rental,
-				before.card, after.card,
-				before.budget, after.budget,
-				before.reminder, after.reminder,
-				before.todo, after.todo,
-				before.expenseTotal, after.expenseTotal,
-				before.purchaseTotal, after.purchaseTotal,
-				before.dueTotal, after.dueTotal,
-				before.taxTotal, after.taxTotal,
-				before.utilityTotal, after.utilityTotal,
-				before.subscriptionTotal, after.subscriptionTotal,
-				before.rentTotal, after.rentTotal,
-				before.budgetTotal, after.budgetTotal), imported);
+				before.due(), after.due(),
+				before.tax(), after.tax(),
+				before.utility(), after.utility(),
+				before.subscription(), after.subscription(),
+				before.expense(), after.expense(),
+				before.purchase(), after.purchase(),
+				before.document(), after.document(),
+				before.rental(), after.rental(),
+				before.card(), after.card(),
+				before.budget(), after.budget(),
+				before.reminder(), after.reminder(),
+				before.todo(), after.todo(),
+				before.expenseTotal(), after.expenseTotal(),
+				before.purchaseTotal(), after.purchaseTotal(),
+				before.dueTotal(), after.dueTotal(),
+				before.taxTotal(), after.taxTotal(),
+				before.utilityTotal(), after.utilityTotal(),
+				before.subscriptionTotal(), after.subscriptionTotal(),
+				before.rentTotal(), after.rentTotal(),
+				before.budgetTotal(), after.budgetTotal()), imported);
 	}
 
 	private PersonalDocumentDto readJson(Long userId, List<PersonalMigrationSkip> skipRows) {
@@ -222,101 +220,6 @@ public class PersonalMigrationService {
 		row.setReason(reason);
 		row.setRawData(raw == null ? "" : raw);
 		return row;
-	}
-
-	private TableCounts tableCounts(Long userId) {
-		return new TableCounts(
-				count("select count(*) from persona.due where user_id = ?", userId),
-				count("select count(*) from persona.tax_payment where user_id = ?", userId),
-				count("select count(*) from persona.utility_bill where user_id = ?", userId),
-				count("select count(*) from persona.subscription where user_id = ?", userId),
-				count("select count(*) from persona.expense where user_id = ?", userId),
-				count("select count(*) from persona.purchase where user_id = ?", userId),
-				count("select count(*) from persona.document where user_id = ?", userId),
-				count("select count(*) from persona.rental where user_id = ?", userId),
-				count("select count(*) from persona.credit_card where user_id = ?", userId),
-				count("select count(*) from persona.budget where user_id = ?", userId),
-				count("select count(*) from persona.reminder where user_id = ?", userId),
-				count("select count(*) from persona.todo where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.expense where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.purchase where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.due where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.tax_payment where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.utility_bill where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.subscription where user_id = ?", userId),
-				sum("select coalesce(sum(amount), 0) from persona.rent_payment where user_id = ?", userId),
-				sum("select coalesce(sum(planned), 0) from persona.budget where user_id = ?", userId));
-	}
-
-	private TableCounts jsonCounts(PersonalDocumentDto json) {
-		return new TableCounts(
-				size(json.dues()),
-				size(json.taxes()),
-				size(json.utilities()),
-				size(json.subscriptions()),
-				size(json.expenses()),
-				size(json.purchases()),
-				size(json.documents()),
-				size(json.rentals()),
-				size(json.creditCards()),
-				size(json.budgets()),
-				size(json.reminders()),
-				size(json.todos()),
-				total(json.expenses() == null ? List.of() : json.expenses().stream().map(ExpenseDto::amount).toList()),
-				total(json.purchases() == null ? List.of() : json.purchases().stream().map(PurchaseDto::amount).toList()),
-				total(json.dues() == null ? List.of() : json.dues().stream().map(DueDto::amount).toList()),
-				total(json.taxes() == null ? List.of() : json.taxes().stream().map(TaxDto::amount).toList()),
-				total(json.utilities() == null ? List.of() : json.utilities().stream().map(UtilityDto::amount).toList()),
-				total(json.subscriptions() == null ? List.of() : json.subscriptions().stream().map(SubscriptionDto::amount).toList()),
-				total(json.rentPayments() == null ? List.of() : json.rentPayments().stream().map(item -> item.amount()).toList()),
-				total(json.budgets() == null ? List.of() : json.budgets().stream().map(BudgetDto::planned).toList()));
-	}
-
-	private int size(List<?> list) {
-		return list == null ? 0 : list.size();
-	}
-
-	private BigDecimal total(List<BigDecimal> values) {
-		BigDecimal sum = BigDecimal.ZERO;
-		for (BigDecimal value : values) {
-			sum = sum.add(value == null ? BigDecimal.ZERO : value);
-		}
-		return sum;
-	}
-
-	private int count(String sql, Long userId) {
-		Integer value = jdbc.queryForObject(sql, Integer.class, userId);
-		return value == null ? 0 : value;
-	}
-
-	private BigDecimal sum(String sql, Long userId) {
-		BigDecimal value = jdbc.queryForObject(sql, BigDecimal.class, userId);
-		return value == null ? BigDecimal.ZERO : value;
-	}
-
-	private record TableCounts(
-			int due, int tax, int utility, int subscription, int expense, int purchase, int document,
-			int rental, int card, int budget, int reminder, int todo,
-			BigDecimal expenseTotal, BigDecimal purchaseTotal, BigDecimal dueTotal, BigDecimal taxTotal,
-			BigDecimal utilityTotal, BigDecimal subscriptionTotal, BigDecimal rentTotal, BigDecimal budgetTotal) {
-		int recordTotal() {
-			return due + tax + utility + subscription + expense + purchase + document + rental + card + budget + reminder + todo;
-		}
-
-		boolean sameRecords(TableCounts other) {
-			return due == other.due && tax == other.tax && utility == other.utility && subscription == other.subscription
-					&& expense == other.expense && purchase == other.purchase && document == other.document
-					&& rental == other.rental && card == other.card && budget == other.budget
-					&& reminder == other.reminder && todo == other.todo
-					&& expenseTotal.compareTo(other.expenseTotal) == 0
-					&& purchaseTotal.compareTo(other.purchaseTotal) == 0
-					&& dueTotal.compareTo(other.dueTotal) == 0
-					&& taxTotal.compareTo(other.taxTotal) == 0
-					&& utilityTotal.compareTo(other.utilityTotal) == 0
-					&& subscriptionTotal.compareTo(other.subscriptionTotal) == 0
-					&& rentTotal.compareTo(other.rentTotal) == 0
-					&& budgetTotal.compareTo(other.budgetTotal) == 0;
-		}
 	}
 
 	public record Result(PersonalMigrationStatusService.Counts counts, boolean jsonImported) {
