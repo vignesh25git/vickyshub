@@ -5,7 +5,7 @@ const trackers = [
   { id: "personal", name: "Personal Tracker", line: "Goals, habits, tasks and daily life.", c: "c1", href: "/personal/index.html" },
   { id: "health", name: "Mother's Health Tracker", line: "Doctor visits, medicines, tests and inventory.", c: "c2", href: "/health/index.html" },
   { id: "tax", name: "Tax Tracker", line: "Income, expenses, tax planning and filings.", c: "c3", href: "/tax/index.html" },
-  { id: "grocery", name: "Grocery Tracker", line: "Grocery list, inventory and spending.", c: "c4", href: "/grocery/index.html" },
+  { id: "grocery", name: "Grocery Tracker", line: "Grocery list, inventory and spending.", c: "c4", href: "/grocery" },
   { id: "leave", name: "Leave Planner", line: "Leaves, holidays and work planning.", c: "c5", href: "/leave/index.html" },
 ];
 
@@ -150,7 +150,7 @@ export default function HomePage({ user, title }) {
             </div>
             <div className="qa-grid">
               <button type="button" onClick={() => { window.location.href = "/health/index.html"; }}><span>💊</span>Add Medicine</button>
-              <button type="button" onClick={() => { window.location.href = "/grocery/index.html"; }}><span>🛒</span>Add Grocery Item</button>
+              <button type="button" onClick={() => { window.location.href = "/grocery"; }}><span>🛒</span>Add Grocery Item</button>
               <button type="button" onClick={() => { window.location.href = "/personal/index.html"; }}><span>🪙</span>Add Expense</button>
               <button type="button" onClick={() => { window.location.href = "/leave/index.html"; }}><span>📅</span>Plan Leave</button>
               {user.role === "ADMIN" && (

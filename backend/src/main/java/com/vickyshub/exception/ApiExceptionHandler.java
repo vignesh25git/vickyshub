@@ -1,7 +1,5 @@
 package com.vickyshub.exception;
 
-import java.util.Map;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,22 +10,22 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ApiExceptionHandler {
 
 	@ExceptionHandler(ApiException.class)
-	public ResponseEntity<Map<String, String>> handleApi(ApiException ex) {
-		return ResponseEntity.status(ex.getStatus()).body(Map.of("message", ex.getMessage()));
+	public ResponseEntity<ErrorResponse> handleApi(ApiException ex) {
+		return ResponseEntity.status(ex.getStatus()).body(new ErrorResponse(ex.getMessage()));
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
+	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
 		String message = ex.getBindingResult().getFieldErrors().stream()
 				.findFirst()
 				.map(error -> error.getField() + " " + error.getDefaultMessage())
 				.orElse("Please check the form");
-		return ResponseEntity.badRequest().body(Map.of("message", message));
+		return ResponseEntity.badRequest().body(new ErrorResponse(message));
 	}
 
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<Map<String, String>> handleOther(Exception ex) {
+	public ResponseEntity<ErrorResponse> handleOther(Exception ex) {
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-				.body(Map.of("message", "Something went wrong"));
+				.body(new ErrorResponse("Something went wrong"));
 	}
 }

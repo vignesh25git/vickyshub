@@ -17,7 +17,7 @@ const destinations = [
   { label: "Personal Tracker", href: "/personal/index.html" },
   { label: "Mother's Health Tracker", href: "/health/index.html" },
   { label: "Tax Tracker", href: "/tax/index.html" },
-  { label: "Grocery Tracker", href: "/grocery/index.html" },
+  { label: "Grocery Tracker", href: "/grocery" },
   { label: "Leave Planner", href: "/leave/index.html" },
   { label: "Reports", to: "/reports" },
   { label: "Settings", to: "/settings" },
@@ -102,7 +102,7 @@ export default function Shell({ user, env, onLogout }) {
               <a href="/personal/index.html">Personal Tracker</a>
               <a href="/health/index.html">Mother's Health</a>
               <a href="/tax/index.html">Tax Tracker</a>
-              <a href="/grocery/index.html">Grocery Tracker</a>
+              <a href="/grocery">Grocery Tracker</a>
               <a href="/leave/index.html">Leave Planner</a>
             </div>
           )}
