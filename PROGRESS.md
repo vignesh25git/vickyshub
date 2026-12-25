@@ -20,6 +20,7 @@ Branch now: `split-trackers`. Live stack from B stays on `full-refactor` until D
 - C Leave: backend split into feature controller/service/repository/entity/dto/mapper packages. Calculations stay in Spring. Frontend is real JSX. `leaveApp.js` and `LeaveMarkup.jsx` are removed. Leave source files are at most 300 lines.
 - C Health: backend split into feature packages. Calculations stay in Spring (`HealthCalc`). Frontend is real JSX. `healthApp.js` and `healthMarkup.html` are removed. Health source files are at most 300 lines.
 - C Personal: backend split into feature packages. Calculations stay in Spring (`PersonalCalc`, board APIs). Frontend is real JSX. `personalApp.js` and `personalMarkup.html` are removed. Personal source files are at most 300 lines.
+- C Tax: backend split into feature packages. Calculations stay in Spring (`TaxCalc`, board APIs). Frontend is real JSX. `taxApp.js` and `taxMarkup.html` are removed. Tax source files are at most 300 lines.
 
 Recorded figures before and after deploy:
 
@@ -57,14 +58,21 @@ Personal checks run on `split-trackers`:
 - Browser on throwaway copy: Dashboard, Todo (Today / Todo / Buy list), Tax ₹68,242 / 11 entries, Utility bills 5 active / ₹2,183, Subscriptions Entertainment and Education, Expenses ₹899, Budget Plan ₹69,000 / ₹899, Expense Graph ₹899 / ₹69,430 / ₹5,786 avg, Purchases 2 / ₹14,649, Insurance & Docs 5, Rentals 2/2, Credit Cards 4 / 22 payments, Reminders 5 done, Dues empty, Settings 11 categories and 11 payment modes, Add Expense cancel, 30-day upcoming, phone menu, desktop layout.
 - Live Personal counts and money after Personal work stayed at the recorded figures.
 
+Tax checks run on `split-trackers`:
+- `check.sh`: PASS
+- `mvn test`: 39 tests, 0 failures
+- `npm run build`: PASS
+- Throwaway restore of the B dump: Tax counts and money matched the recorded figures.
+- Throwaway board API: office tax 148908.0, ITR tax 207765.0, gross 1790904.0, 2 properties in calc, principal 480881.0, house property 251129.2, sale gain 276.05, advance 5000.0, other income 31420.0, dividends 246.0, take-home net 130287.0. Board compute matched `/api/tax/compute`.
+- Browser on throwaway copy: Tax details ₹1,48,908 / ₹3,23,654, Computation How? gross ₹17,90,904, My definition CTC ₹20,19,456, Earnings gross ₹17,90,904, Deductions PF ₹78,552, Properties 2 of 2 / principal ₹4,80,881, Add property cancel, View property, Advance tax ₹5,000, Investments HDFC Silver ETF 377 units, Stocks & gains dividends ₹246, Other income ₹31,420, Office vs ITR ₹49,638 still needed, Take home ₹1,30,287, Slabs new regime, phone menu, desktop layout.
+- Live Tax counts and money after Tax work stayed at the recorded figures.
+
 ## Pending
-- C: Split Tax the same way. Commit and push after Tax.
-- `check.sh` currently fails because Tax still has `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
-- D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items.
+- D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items. `docker compose build` has not been run yet on this Tax commit.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. Stay on `split-trackers`. Leave, Health, and Personal are split. Continue with Tax.
+2. Stay on `split-trackers`. Leave, Health, Personal, and Tax are split.
 3. After each tracker in C: run the checks that exist, commit, and push.
 4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
 5. Stop immediately if any count, total, or figure differs.

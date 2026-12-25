@@ -24,7 +24,7 @@ import com.vickyshub.entity.AccountStatus;
 import com.vickyshub.entity.Role;
 import com.vickyshub.entity.UserAccount;
 import com.vickyshub.repository.UserAccountRepository;
-import com.vickyshub.tax.common.TaxCalc;
+import com.vickyshub.tax.calc.TaxCalc;
 import com.vickyshub.tax.common.TaxComputeDto;
 import com.vickyshub.tax.common.TaxService;
 import com.vickyshub.tax.document.TaxDocumentDto;

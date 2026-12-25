@@ -274,3 +274,38 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Phone menu opened. Desktop layout showed the sidebar.
 - Live Personal counts and money stayed at the recorded figures.
 
+## split-trackers — Tax
+
+Commands:
+
+```
+./check.sh
+cd backend && ./mvnw test
+cd frontend && npm run build
+```
+
+Results:
+
+- `check.sh`: PASS. Leave, Health, Personal, and Tax have no `*App.js` or markup files, no `dangerouslySetInnerHTML`, and no source file over 300 lines.
+- `./mvnw test`: 39 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Includes `TaxBoardMatchTest`.
+- `npm run build`: Vite built the frontend. Exit 0.
+
+Copy proof (not live):
+
+- Throwaway restore of `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` on `127.0.0.1:3319`. Tax counts stayed setting 1, fy_rule 0, year 4, month_earning 48, definition 44, deduction 80, property 8, holding 5, sale 1, dividend 3, advance_payment 16, other_income 13.
+- Tax money stayed earning gross 1858104.00, PF+VPF 78552.00, income tax 99270.00, property rent 3388958.00, interest 284599.00, principal 480881.00, holding cost 45394.45, sale 705.00, dividend 246.00, advance 5000.00, other income 62849.00.
+- Board API: office tax 148908.0, ITR tax 207765.0, gross 1790904.0, 2 properties, principal 480881.0, house property 251129.2, sale gain 276.05, advance 5000.0, other 31420.0, dividends 246.0, take-home net 130287.0. Board compute matched `/api/tax/compute`.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Tax details showed new regime ₹1,48,908 cheaper and old regime ₹3,23,654. Planned TDS for December ₹12,410.
+- Computation opened How? for office gross salary ₹17,90,904.
+- My definition showed gross for tax ₹17,90,904, PF+VPF ₹78,552, CTC ₹20,19,456.
+- Earnings showed gross ₹17,90,904 and December planned TDS ₹12,410.
+- Deductions showed PF from salary ₹78,552.
+- Properties showed 2 of 2 in calculation, principal ₹4,80,881, house property ₹2,51,129. Add property opened and Cancel closed it. View showed net ₹1,88,663.
+- Advance tax total ₹5,000. Investments listed HDFC Silver ETF 377 units. Stocks & gains showed dividends ₹246. Other income total ₹31,420.
+- Office vs ITR showed ₹49,638 still needed on salary. Take home November net ₹1,30,287. Slabs showed the new-regime bands.
+- Phone menu opened. Desktop layout showed the sidebar.
+- Live Tax counts and money stayed at the recorded figures.
+

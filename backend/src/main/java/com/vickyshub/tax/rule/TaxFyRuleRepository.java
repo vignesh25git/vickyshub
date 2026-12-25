@@ -9,5 +9,6 @@ public interface TaxFyRuleRepository extends JpaRepository<TaxFyRule, Long> {
 	void deleteByUserId(Long userId);
 
 	java.util.Optional<TaxFyRule> findByUserIdAndFyKey(Long userId, String fyKey);
+	void deleteByUserIdAndFyKey(Long userId, String fyKey);
 	long countByUserId(Long userId);
 }
