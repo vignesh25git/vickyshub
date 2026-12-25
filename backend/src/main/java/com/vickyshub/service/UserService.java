@@ -14,6 +14,7 @@ import com.vickyshub.entity.AccountStatus;
 import com.vickyshub.entity.Role;
 import com.vickyshub.entity.UserAccount;
 import com.vickyshub.exception.ApiException;
+import com.vickyshub.grocery.common.GroceryUserData;
 import com.vickyshub.repository.UserAccountRepository;
 
 @Service
@@ -21,10 +22,12 @@ public class UserService {
 
 	private final UserAccountRepository users;
 	private final PasswordEncoder passwords;
+	private final GroceryUserData groceryData;
 
-	public UserService(UserAccountRepository users, PasswordEncoder passwords) {
+	public UserService(UserAccountRepository users, PasswordEncoder passwords, GroceryUserData groceryData) {
 		this.users = users;
 		this.passwords = passwords;
+		this.groceryData = groceryData;
 	}
 
 	public List<UserResponse> list() {
@@ -100,6 +103,10 @@ public class UserService {
 		if (user.getRole() == Role.ADMIN && user.getStatus() == AccountStatus.ACTIVE
 				&& users.countByRoleAndStatus(Role.ADMIN, AccountStatus.ACTIVE) <= 1) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Keep at least one active admin");
+		}
+		if (groceryData.existsFor(user.getId())) {
+			throw new ApiException(HttpStatus.CONFLICT,
+					"This user still has grocery data. Delete is blocked until that grocery data is removed.");
 		}
 		users.delete(user);
 	}

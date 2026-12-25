@@ -30,8 +30,8 @@ public class BackupService {
 	public void load(String username, BackupRequest request) {
 		List<PurchaseRequest> clean = validateAll(request);
 		Long userId = users.idOf(username);
-		purchases.deleteAllForUser(userId);
 		corrections.clearForUser(userId);
+		purchases.deleteAllForUser(userId);
 		for (PurchaseRequest row : clean) {
 			purchases.saveForUser(userId, row);
 		}

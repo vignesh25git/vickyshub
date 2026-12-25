@@ -86,7 +86,12 @@ public class GroceryMigrationService {
 
 	public void migrateAll() {
 		for (UserAccount user : users.findAll()) {
-			migrateUser(user.getId());
+			try {
+				migrateUser(user.getId());
+			}
+			catch (RuntimeException ex) {
+				log.error("Grocery migration stopped for user {}. Other users will still be tried.", user.getId(), ex);
+			}
 		}
 	}
 
@@ -95,22 +100,35 @@ public class GroceryMigrationService {
 		if (existing != null && "SUCCESS".equals(existing.getStatus())) {
 			return;
 		}
-		MigrationRun run = status.start(userId);
+		MigrationRun run = null;
 		List<MigrationSkip> skipRows = new ArrayList<>();
 		try {
+			run = status.start(userId);
 			MigrationStatusService.Counts counts = work.run(userId, skipRows);
 			status.saveSkips(run.getId(), skipRows);
 			status.finish(run.getId(), "SUCCESS", "Grocery migration finished", counts, true);
 		}
 		catch (MigrationWaitException ex) {
-			status.saveSkips(run.getId(), skipRows);
-			status.finish(run.getId(), "WAITING_FOR_INPUT", ex.getMessage(), null, false);
 			log.warn("Grocery migration waiting for user {}: {}", userId, ex.getMessage());
+			saveOutcome(run, skipRows, "WAITING_FOR_INPUT", ex.getMessage());
 		}
 		catch (RuntimeException ex) {
-			status.saveSkips(run.getId(), skipRows);
-			status.finish(run.getId(), "FAILED", ex.getMessage(), null, false);
 			log.error("Grocery migration failed for user {}", userId, ex);
+			saveOutcome(run, skipRows, "FAILED", ex.getMessage());
+		}
+	}
+
+	private void saveOutcome(MigrationRun run, List<MigrationSkip> skipRows, String outcome, String message) {
+		if (run == null) {
+			return;
+		}
+		try {
+			status.saveSkips(run.getId(), skipRows);
+			status.finish(run.getId(), outcome, message, null, false);
+		}
+		catch (RuntimeException ex) {
+			log.error("Could not save grocery migration status {} for run {}. Full message: {}",
+					outcome, run.getId(), message, ex);
 		}
 	}
 

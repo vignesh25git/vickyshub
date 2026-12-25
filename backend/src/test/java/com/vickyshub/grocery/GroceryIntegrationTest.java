@@ -27,17 +27,21 @@ import com.vickyshub.entity.UserAccount;
 import com.vickyshub.exception.ApiException;
 import com.vickyshub.grocery.backup.BackupRequest;
 import com.vickyshub.grocery.backup.BackupService;
+import com.vickyshub.grocery.correction.CorrectionService;
 import com.vickyshub.grocery.dashboard.DashboardService;
 import com.vickyshub.grocery.item.ItemHistoryResponse;
 import com.vickyshub.grocery.item.ItemService;
+import com.vickyshub.grocery.migration.GroceryMigrationJob;
 import com.vickyshub.grocery.migration.GroceryMigrationService;
 import com.vickyshub.grocery.migration.GroceryState;
 import com.vickyshub.grocery.migration.GroceryStateRepository;
 import com.vickyshub.grocery.migration.MigrationRun;
 import com.vickyshub.grocery.migration.MigrationRunRepository;
 import com.vickyshub.grocery.purchase.PurchaseRequest;
+import com.vickyshub.grocery.purchase.PurchaseResponse;
 import com.vickyshub.grocery.purchase.PurchaseService;
 import com.vickyshub.repository.UserAccountRepository;
+import com.vickyshub.service.UserService;
 
 @SpringBootTest
 @Testcontainers
@@ -72,6 +76,12 @@ class GroceryIntegrationTest {
 	private MigrationRunRepository runs;
 	@Autowired
 	private GroceryStateRepository states;
+	@Autowired
+	private CorrectionService corrections;
+	@Autowired
+	private UserService userAccounts;
+	@Autowired
+	private GroceryMigrationJob migrationJob;
 	@Autowired
 	private JdbcTemplate jdbc;
 
@@ -186,6 +196,101 @@ class GroceryIntegrationTest {
 		MigrationRun retried = runs.findByUserId(waitUser.getId()).orElseThrow();
 		assertEquals("SUCCESS", retried.getStatus());
 		assertEquals(1, retried.getPurchaseCountAfter());
+	}
+
+	@Test
+	void deletingLastPurchaseRemovesCorrectionPairsFirst() {
+		PurchaseResponse first = purchases.create("owner", request("Parachute 50", "90.00", "1", "pack"));
+		purchases.create("owner", request("Parachute 100", "140.00", "1", "pack"));
+		corrections.markOk("owner", List.of("Parachute 50", "Parachute 100"));
+		assertEquals(1, jdbc.queryForObject(
+				"select count(*) from grocery.correction_pair where user_id = ?", Integer.class, owner.getId()));
+
+		purchases.delete("owner", first.id());
+
+		assertEquals(0, jdbc.queryForObject(
+				"select count(*) from grocery.correction_pair where user_id = ?", Integer.class, owner.getId()));
+		assertEquals(1, dashboard.dashboard("owner").purchaseCount());
+		assertEquals("Parachute 100", purchases.list("owner", null).purchases().get(0).item());
+	}
+
+	@Test
+	void backupLoadRemovesCorrectionPairsBeforeDeletingItems() {
+		purchases.create("owner", request("Parachute 50", "90.00", "1", "pack"));
+		purchases.create("owner", request("Parachute 100", "140.00", "1", "pack"));
+		corrections.markOk("owner", List.of("Parachute 50", "Parachute 100"));
+
+		backups.load("owner", new BackupRequest(List.of(request("Milk", "30.00", "1", "L")), List.of()));
+
+		assertEquals(1, dashboard.dashboard("owner").purchaseCount());
+		assertEquals("Milk", purchases.list("owner", null).purchases().get(0).item());
+		assertEquals(0, jdbc.queryForObject(
+				"select count(*) from grocery.correction_pair where user_id = ?", Integer.class, owner.getId()));
+	}
+
+	@Test
+	void deletingUserWithGroceryDataIsBlockedWithClearMessage() {
+		UserAccount doomed = users.findByUsername("groceryuser").orElseGet(() -> saveUser("groceryuser"));
+		clearGrocery(doomed.getId());
+		purchases.create("groceryuser", request("Rice", "80.00", "1", "kg"));
+
+		ApiException error = assertThrows(ApiException.class, () -> userAccounts.delete(doomed.getId(), "admin"));
+		assertTrue(error.getMessage().toLowerCase().contains("grocery"));
+		assertTrue(users.findById(doomed.getId()).isPresent());
+		assertEquals(1, dashboard.dashboard("groceryuser").purchaseCount());
+	}
+
+	@Test
+	void deletingUserWithOnlyMigrationRowsIsBlockedWithClearMessage() {
+		UserAccount doomed = users.findByUsername("migrateduser").orElseGet(() -> saveUser("migrateduser"));
+		clearGrocery(doomed.getId());
+		jdbc.update("delete from grocery.migration_skip where run_id in (select id from grocery.migration_run where user_id = ?)",
+				doomed.getId());
+		jdbc.update("delete from grocery.migration_run where user_id = ?", doomed.getId());
+		migration.migrateUser(doomed.getId());
+		assertEquals("SUCCESS", runs.findByUserId(doomed.getId()).orElseThrow().getStatus());
+		assertEquals(0, dashboard.dashboard("migrateduser").purchaseCount());
+
+		ApiException error = assertThrows(ApiException.class, () -> userAccounts.delete(doomed.getId(), "admin"));
+		assertTrue(error.getMessage().toLowerCase().contains("grocery"));
+		assertTrue(users.findById(doomed.getId()).isPresent());
+	}
+
+	@Test
+	void deletingUserWithoutGroceryDataStillWorks() {
+		UserAccount doomed = saveUser("plainuser-" + Instant.now().toEpochMilli());
+		userAccounts.delete(doomed.getId(), "admin");
+		assertTrue(users.findById(doomed.getId()).isEmpty());
+	}
+
+	@Test
+	void longMigrationMessageIsTruncatedTo500AndDoesNotThrow() {
+		UserAccount longUser = users.findByUsername("longuser").orElseGet(() -> saveUser("longuser"));
+		clearGrocery(longUser.getId());
+		jdbc.update("delete from grocery.migration_skip where run_id in (select id from grocery.migration_run where user_id = ?)",
+				longUser.getId());
+		jdbc.update("delete from grocery.migration_run where user_id = ?", longUser.getId());
+		for (int i = 0; i < 40; i++) {
+			String name = "UnknownItem" + i + "-" + "x".repeat(20);
+			jdbc.update("insert into grocery.item (user_id, name, default_unit) values (?, ?, 'bag')",
+					longUser.getId(), name);
+			jdbc.update("""
+					insert into grocery.purchase (user_id, item_id, qty, unit, price, purchase_date, created_at, updated_at)
+					select ?, id, 1, 'bag', 20.00, '2026-01-01', now(6), now(6)
+					from grocery.item where user_id = ? and name = ?
+					""", longUser.getId(), longUser.getId(), name);
+		}
+
+		migration.migrateUser(longUser.getId());
+		MigrationRun run = runs.findByUserId(longUser.getId()).orElseThrow();
+		assertEquals("WAITING_FOR_INPUT", run.getStatus());
+		assertTrue(run.getMessage().length() <= 500);
+		assertTrue(run.getMessage().startsWith("Unknown units"));
+	}
+
+	@Test
+	void migrationJobDoesNotStopStartupWhenMigrationFails() {
+		migrationJob.run(null);
 	}
 
 	private UserAccount saveUser(String username) {

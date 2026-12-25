@@ -4,12 +4,17 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MigrationStatusService {
+
+	private static final Logger log = LoggerFactory.getLogger(MigrationStatusService.class);
+	static final int MESSAGE_LIMIT = 500;
 
 	private final MigrationRunRepository runs;
 	private final MigrationSkipRepository skips;
@@ -46,7 +51,7 @@ public class MigrationStatusService {
 		MigrationRun run = runs.findById(runId).orElseThrow();
 		run.setStatus(status);
 		run.setFinishedAt(Instant.now());
-		run.setMessage(message);
+		run.setMessage(clip(runId, message));
 		run.setJsonImportDone(jsonImportDone || run.isJsonImportDone());
 		if (counts != null) {
 			run.setPurchaseCountBefore(counts.purchaseBefore());
@@ -65,6 +70,14 @@ public class MigrationStatusService {
 			row.setRunId(runId);
 			skips.save(row);
 		}
+	}
+
+	static String clip(Long runId, String message) {
+		if (message == null || message.length() <= MESSAGE_LIMIT) {
+			return message;
+		}
+		log.warn("Grocery migration run {} full message: {}", runId, message);
+		return message.substring(0, MESSAGE_LIMIT);
 	}
 
 	public record Counts(

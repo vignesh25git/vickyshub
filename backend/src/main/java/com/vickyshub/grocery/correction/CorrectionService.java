@@ -141,6 +141,11 @@ public class CorrectionService {
 		pairs.deleteByUserId(userId);
 	}
 
+	@Transactional
+	public void deleteForItem(Long userId, Long itemId) {
+		pairs.deleteForItem(userId, itemId);
+	}
+
 	private String pairKey(String a, String b) {
 		String left = a.toLowerCase();
 		String right = b.toLowerCase();

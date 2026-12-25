@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.vickyshub.exception.ApiException;
 import com.vickyshub.grocery.common.GroceryUsers;
+import com.vickyshub.grocery.correction.CorrectionService;
 import com.vickyshub.grocery.correction.ItemNameMatcher;
 import com.vickyshub.grocery.item.Item;
 import com.vickyshub.grocery.item.ItemRepository;
@@ -33,6 +34,7 @@ public class PurchaseService {
 	private final PurchaseMapper mapper;
 	private final UnitNormalizer units;
 	private final ItemNameMatcher names;
+	private final CorrectionService corrections;
 
 	public PurchaseService(
 			GroceryUsers users,
@@ -43,7 +45,8 @@ public class PurchaseService {
 			StoreService storeService,
 			PurchaseMapper mapper,
 			UnitNormalizer units,
-			ItemNameMatcher names) {
+			ItemNameMatcher names,
+			CorrectionService corrections) {
 		this.users = users;
 		this.purchases = purchases;
 		this.items = items;
@@ -53,6 +56,7 @@ public class PurchaseService {
 		this.mapper = mapper;
 		this.units = units;
 		this.names = names;
+		this.corrections = corrections;
 	}
 
 	public PurchaseListResponse list(String username, LocalDate date) {
@@ -119,6 +123,7 @@ public class PurchaseService {
 		purchases.delete(purchase);
 		purchases.flush();
 		if (item != null && !purchases.existsByItem_Id(item.getId())) {
+			corrections.deleteForItem(purchase.getUserId(), item.getId());
 			items.delete(item);
 		}
 		if (store != null && !purchases.existsByStore_Id(store.getId())) {
@@ -128,6 +133,7 @@ public class PurchaseService {
 
 	@Transactional
 	public void deleteAllForUser(Long userId) {
+		corrections.clearForUser(userId);
 		purchases.findAllForUser(userId).forEach(purchases::delete);
 		purchases.flush();
 		items.findByUserIdOrderByNameAsc(userId).forEach(items::delete);
