@@ -18,6 +18,7 @@ Branch now: `split-trackers`. Live stack from B stays on `full-refactor` until D
 - A: README dump includes `leave`. Backups use timestamped names, a temp file, and rename only on success. Commit `4e92ee5`.
 - B: Live dump `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` restored into throwaway MySQL. Figures matched live. App user created. `full-refactor` deployed. Flyway is 13. All recorded counts and totals matched after deploy. Every tracker `migration_run` for users 1 and 3 is SUCCESS.
 - C Leave: backend split into feature controller/service/repository/entity/dto/mapper packages. Calculations stay in Spring. Frontend is real JSX. `leaveApp.js` and `LeaveMarkup.jsx` are removed. Leave source files are at most 300 lines.
+- C Health: backend split into feature packages. Calculations stay in Spring (`HealthCalc`). Frontend is real JSX. `healthApp.js` and `healthMarkup.html` are removed. Health source files are at most 300 lines.
 
 Recorded figures before and after deploy:
 
@@ -37,14 +38,23 @@ Leave checks run on `split-trackers`:
 - Throwaway restore of the B dump: Leave counts stayed setting 1, holiday 4, planned 24, actual 25, day_note 1. Dashboard CL/EL/SL available matched overview. Planning board 24 rows / 29.5 working days. Actual board 25 rows / 24.5 days.
 - Browser on throwaway copy: Dashboard, Balances, Calendar, Planning, Actual Leaves, Holidays, Reports, Settings, day modal, settings modal, and phone menu.
 
+Health checks run on `split-trackers`:
+- Health-only rule check: PASS
+- `mvn test`: 37 tests, 0 failures
+- `npm run build`: PASS
+- Throwaway restore of the B dump: Health counts stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
+- Throwaway APIs: overview visits 4, active medicines 13, today due 10, done 0, completion 0%, running low 1, out 0. Planner 12 rows / 30 days. Alerts 1. Vitals 25. Inventory 20 / qty 347.0. Reports medicines 26, visits 4, inventory 20, low stock 1, vitals 25.
+- Browser on throwaway copy: Dashboard, Doctor Visits (search Bhanu), Medicines Active 13 / Stopped 13, Daily Schedule 0 of 10, Inventory, Monthly Planner, Low Stock Alerts Foracart 3/5, Vitals, Reports cards, Add Visit cancel, phone menu, desktop layout.
+- Live Health counts after Health work stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
+
 ## Pending
-- C: Split Health, then Personal, then Tax the same way. Commit and push after each tracker.
-- `check.sh` currently fails because Health, Personal, and Tax still have `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
+- C: Split Personal, then Tax the same way. Commit and push after each tracker.
+- `check.sh` currently fails because Personal and Tax still have `*App.js`, markup, `dangerouslySetInnerHTML`, and files over 300 lines.
 - D: Only if `check.sh`, `mvn test`, `npm run build`, and `docker compose build` all pass: back up, merge into `main`, deploy, compare figures. Otherwise keep B running and list unmet items.
 
 ## How to resume
 1. Read this file, `TEST_RESULTS.md`, and `README.md`.
-2. Stay on `split-trackers`. Leave is split. Continue with Health.
+2. Stay on `split-trackers`. Leave and Health are split. Continue with Personal.
 3. After each tracker in C: run the checks that exist, commit, and push.
 4. Never run `docker compose down -v` or delete `vickyshub_mysql_data`.
 5. Stop immediately if any count, total, or figure differs.

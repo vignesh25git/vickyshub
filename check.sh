@@ -26,7 +26,7 @@ for tracker in leave health personal tax; do
   if grep -R --include='*.js' --include='*.jsx' -n 'dangerouslySetInnerHTML' "$front" >/dev/null 2>&1; then
     fail_rule "$tracker uses dangerouslySetInnerHTML"
   fi
-  if grep -R --include='*.js' --include='*.jsx' -n -E 'getBalances|analyzeDateRange|validatePlannedLeave|validateActualLeave|forecastBalances' "$front" >/dev/null 2>&1; then
+  if grep -R --include='*.js' --include='*.jsx' -n -E 'getBalances|analyzeDateRange|validatePlannedLeave|validateActualLeave|forecastBalances|isDueOnDate\s*\(|doseAmount\s*\(|bpStatus\s*\(|dosesBeforeStart\s*\(' "$front" >/dev/null 2>&1; then
     fail_rule "$tracker frontend still calculates leave/health/personal/tax results"
   fi
   find "$front" "$back" -type f \( -name '*.js' -o -name '*.jsx' -o -name '*.java' -o -name '*.css' \) | while read -r file; do

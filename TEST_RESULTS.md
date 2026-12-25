@@ -210,3 +210,34 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Grocery opened with 88 purchases. Adding a purchase saved through CSRF, then deleting it restored 88 purchases, 50 items, and ₹18,562.00.
 - Phone layout used the collapsed menu.
 
+## split-trackers — Health
+
+Commands:
+
+```
+Health-only rule check
+cd backend && ./mvnw test
+cd frontend && npm run build
+```
+
+Results:
+
+- Health-only rule check: PASS. `healthApp.js` and `healthMarkup.html` are gone. No `dangerouslySetInnerHTML`. Health source files are at most 300 lines.
+- `./mvnw test`: 37 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Includes `HealthBoardMatchTest`.
+- `npm run build`: Vite built the frontend. Exit 0.
+
+Copy proof (not live):
+
+- Throwaway restore of `/Users/vicky/vickyshub-backups/vickyshub-all-2026-12-25T153909.sql` on `127.0.0.1:3317`. Health counts stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
+- Overview: visits 4, active medicines 13, today due 10, done 0, completion 0%, running low 1, out of stock 0.
+- Planner 12 rows for 30 days. Alerts 1 (Foracart 3/5). Vitals 25. Reports medicines 26, visits 4, inventory 20, low stock 1, vitals 25.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Dashboard matched the overview figures. Recent visit 14 Oct 2026, Dr. Subha, Surya Hospital, Review. Low stock Foracart 3/5.
+- Doctor Visits listed 4 cards. Search `Bhanu` left 1 card. Add Visit opened and Cancel closed it.
+- Medicines showed Active 13 and Stopped 13. Daily Schedule showed 0 of 10 taken today.
+- Inventory listed 20 rows. Monthly Planner listed the 30-day buy plan. Low Stock Alerts showed Foracart. Vitals showed 25 readings with pagination. Reports showed the six report cards.
+- Phone menu opened. Desktop layout showed the visits search box.
+- Live Health counts stayed visit 4, medicine 26, schedule_log 1508, inventory 20, vital 25, qty 347.00, min_qty 97.00.
+
