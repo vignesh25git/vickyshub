@@ -96,3 +96,39 @@ Browser check on the throwaway UI (`127.0.0.1:5177`):
 - Phone layout used the collapsed menu. Desktop layout showed the same tabs.
 - Grocery still opened after Health.
 
+## Phase 4 — Personal refactor
+
+Commands:
+
+```
+cd backend && mvn test
+cd frontend && npm run build
+docker compose -f docker/docker-compose.yml --env-file docker/.env build
+```
+
+Results:
+
+- `mvn test`: 28 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Exit 0.
+- `npm run build`: Vite built the frontend. Exit 0.
+- `docker compose build`: `vickyshub-backend` and `vickyshub-frontend` built. Exit 0.
+
+Failures: none.
+
+Copy proof (not live):
+
+- Source copy `vickyshub_grocery_copy` on `127.0.0.1:3311` stayed at Flyway 9.
+- Live MySQL on `127.0.0.1:3308` stayed at Flyway 8.
+- A throwaway restore on `127.0.0.1:3314` was migrated to Flyway 12 by a backend on port 8086.
+- Personal counts stayed setting 1, expense_category 11, expense_subcategory 59, payment_mode 11, due 0, tax_family 6, tax_payment 11, utility_family 5, utility_bill 17, subscription_family 10, subscription 11, subscription_renewal 1, expense 71, purchase 2, document 5, rental 2, rent_payment 14, credit_card 4, cc_payment 22, cc_statement_review 12, budget 17, reminder 5, todo 8.
+- Money totals stayed expense 71228.00, purchase 14649.00, due 0.00, tax 68242.00, utility 13493.00, subscription 5517.00, rent 262658.00, budget planned 101000.00.
+- `persona.migration_run` for user 1 is SUCCESS.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Dashboard, Todo, Tax, Utility bills, Subscriptions, Expenses, Budget Plan, Expense Graph, Purchases, Insurance & Docs, Rentals, Credit Cards, Reminders, Dues, and Settings opened with the copied records.
+- Tax logged payments stayed ₹68,242 across 11 entries.
+- Adding a todo saved through the per-record API, then deleting it restored the todo count to 8.
+- `/personal/index.html` redirected to `/personal`.
+- Phone layout used the collapsed menu. Desktop layout showed the same tabs.
+- Grocery still opened after Personal.
+

@@ -11,6 +11,7 @@ import BackupPage from "./pages/BackupPage";
 import GroceryPage from "./features/grocery/pages/GroceryPage";
 import LeavePage from "./features/leave/pages/LeavePage";
 import HealthPage from "./features/health/pages/HealthPage";
+import PersonalPage from "./features/personal/pages/PersonalPage";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -49,6 +50,11 @@ export default function App() {
         element={user ? <HealthPage env={env} /> : <Navigate to="/login" replace />}
       />
       <Route path="/health/index.html" element={<Navigate to="/health" replace />} />
+      <Route
+        path="/personal"
+        element={user ? <PersonalPage env={env} /> : <Navigate to="/login" replace />}
+      />
+      <Route path="/personal/index.html" element={<Navigate to="/personal" replace />} />
       <Route
         path="/"
         element={user ? <Shell user={user} env={env} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}

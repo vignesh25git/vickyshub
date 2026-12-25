@@ -14,7 +14,7 @@ function Icon({ children }) {
 const destinations = [
   { label: "Home", to: "/" },
   { label: "My Trackers", to: "/trackers" },
-  { label: "Personal Tracker", href: "/personal/index.html" },
+  { label: "Personal Tracker", href: "/personal" },
   { label: "Mother's Health Tracker", href: "/health" },
   { label: "Tax Tracker", href: "/tax/index.html" },
   { label: "Grocery Tracker", href: "/grocery" },
@@ -99,7 +99,7 @@ export default function Shell({ user, env, onLogout }) {
           </button>
           {trackersOpen && (
             <div className="subnav">
-              <a href="/personal/index.html">Personal Tracker</a>
+              <a href="/personal">Personal Tracker</a>
               <a href="/health">Mother's Health</a>
               <a href="/tax/index.html">Tax Tracker</a>
               <a href="/grocery">Grocery Tracker</a>
