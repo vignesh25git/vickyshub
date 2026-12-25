@@ -1,0 +1,280 @@
+
+    /* =========================================================
+       LeavePlanner — Design System & Layout
+       Light / Dark HRMS theme · Responsive · Offline-safe fonts
+       ========================================================= */
+
+    .leave-app {
+      --font-sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", sans-serif;
+      --font-display: "Gill Sans", "Trebuchet MS", "Segoe UI", sans-serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 8px 24px rgba(15, 36, 48, 0.08);
+      --shadow-soft: 0 2px 8px rgba(15, 36, 48, 0.06);
+      --header-h: 68px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration: 220ms;
+
+      /* Light theme — slate + teal */
+      --bg: #eef3f6;
+      --bg-accent: #d9e8ef;
+      --surface: #ffffff;
+      --surface-2: #f5f9fb;
+      --text: #15252f;
+      --text-muted: #5b6f7c;
+      --border: #d3e0e8;
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --primary-soft: #d5f0ed;
+      --secondary: #2c4a5a;
+      --danger: #b42318;
+      --danger-soft: #fdecea;
+      --warning: #b54708;
+      --warning-soft: #fff4e5;
+      --success: #067647;
+      --success-soft: #e6f5ec;
+
+      --cl: #0f766e;
+      --el: #1d4e89;
+      --sl: #9a3412;
+      --total: #334155;
+
+      --holiday: #15803d;
+      --weekend: #94a3b8;
+      --planned: #2563eb;
+      --actual: #7c3aed;
+      --today: #0f766e;
+      --bridge: #ca8a04;
+
+      --overlay: rgba(15, 37, 48, 0.45);
+      --toast-bg: #15252f;
+      --toast-text: #f8fafc;
+      --focus: 0 0 0 3px rgba(15, 118, 110, 0.35);
+      --pattern: radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.08), transparent 42%),
+                 radial-gradient(circle at 88% 8%, rgba(29, 78, 137, 0.07), transparent 36%),
+                 linear-gradient(160deg, var(--bg) 0%, var(--bg-accent) 100%);
+    }
+
+    .leave-app[data-theme="dark"] {
+      --bg: #0f171c;
+      --bg-accent: #152029;
+      --surface: #1a262e;
+      --surface-2: #213039;
+      --text: #e8eef2;
+      --text-muted: #9db0bc;
+      --border: #2d404c;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: #134e4a;
+      --secondary: #94a3b8;
+      --danger: #f97066;
+      --danger-soft: #3f1d1d;
+      --warning: #fdb022;
+      --warning-soft: #3b2a12;
+      --success: #32d583;
+      --success-soft: #123526;
+
+      --cl: #2dd4bf;
+      --el: #60a5fa;
+      --sl: #fb923c;
+      --total: #cbd5e1;
+
+      --holiday: #4ade80;
+      --weekend: #64748b;
+      --planned: #60a5fa;
+      --actual: #c4b5fd;
+      --today: #2dd4bf;
+      --bridge: #facc15;
+
+      --overlay: rgba(0, 0, 0, 0.6);
+      --toast-bg: #e8eef2;
+      --toast-text: #0f171c;
+      --focus: 0 0 0 3px rgba(45, 212, 191, 0.4);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --pattern: radial-gradient(circle at 14% 12%, rgba(45, 212, 191, 0.08), transparent 40%),
+                 radial-gradient(circle at 90% 0%, rgba(96, 165, 250, 0.07), transparent 34%),
+                 linear-gradient(165deg, var(--bg) 0%, var(--bg-accent) 100%);
+    }
+
+    .leave-app *, .leave-app *::before, .leave-app *::after {
+      box-sizing: border-box;
+    }
+
+    .leave-app {
+      scroll-behavior: smooth;
+    }
+
+    .leave-app {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--pattern);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .leave-app img, .leave-app svg, .leave-app canvas {
+      max-width: 100%;
+      display: block;
+    }
+
+    .leave-app button, .leave-app input, .leave-app select, .leave-app textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .leave-app button {
+      cursor: pointer;
+    }
+
+    .leave-app h1, .leave-app h2, .leave-app h3 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .leave-app h1 { font-size: clamp(1.5rem, 2vw, 1.85rem); }
+    .leave-app h2 { font-size: 1.05rem; }
+
+    .leave-app p { margin: 0; }
+
+    .leave-app a { color: var(--primary); }
+
+    .leave-app .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .leave-app .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -48px;
+      z-index: 1000;
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: top var(--duration) var(--ease);
+    }
+
+    .leave-app .skip-link:focus {
+      top: 12px;
+    }
+
+    /* ---------- Header / Nav ---------- */
+
+    .leave-app .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      animation: slideDown 420ms var(--ease);
+    }
+
+    .leave-app .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .leave-app .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .leave-app .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: linear-gradient(145deg, var(--primary) 0%, #1d4e89 100%);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .leave-app .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .leave-app .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .leave-app .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .leave-app .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+
+    .leave-app .main-nav::-webkit-scrollbar { display: none; }
+
+    .leave-app .nav-link {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      font-size: 0.9rem;
+      font-weight: 550;
+      transition: background var(--duration) var(--ease), color var(--duration) var(--ease), transform 160ms var(--ease);
+    }
+
+    .leave-app .nav-link:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .leave-app .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .leave-app .nav-link:active {
+      transform: scale(0.97);
+    }
+

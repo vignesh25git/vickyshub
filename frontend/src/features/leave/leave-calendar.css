@@ -1,0 +1,279 @@
+    .leave-app .tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+
+    .leave-app .chart-card canvas {
+      margin: 0 auto;
+      width: 100%;
+      height: auto;
+      max-height: 260px;
+    }
+
+    .leave-app .chart-card.chart-wide canvas {
+      max-height: 340px;
+    }
+
+    .leave-app .report-stack {
+      margin-top: 14px;
+    }
+
+    .leave-app .report-panel {
+      margin-top: 4px;
+    }
+
+    .leave-app .report-body {
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .leave-app .report-body table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .leave-app .report-body th, .leave-app .report-body td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    /* ---------- Settings ---------- */
+
+    .leave-app .settings-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .leave-app .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      flex-wrap: wrap;
+    }
+
+    .leave-app .settings-row-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .leave-app .settings-title-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .leave-app .settings-fields-store {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .leave-app .modal-panel-settings {
+      max-width: 640px;
+      width: min(640px, 94vw);
+    }
+
+    .leave-app .modal-panel-settings .modal-body {
+      padding-top: 4px;
+    }
+
+    .leave-app .modal-panel-settings .settings-fields-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .leave-app .modal-panel-settings .form-grid {
+      margin: 0;
+    }
+
+    .leave-app .modal-panel-settings .help-text:first-child {
+      margin-top: 0;
+    }
+
+    .leave-app .modal-settings-view-only input, .leave-app .modal-settings-view-only select, .leave-app .modal-settings-view-only textarea, .leave-app .modal-settings-view-only button:not([data-close]) {
+      pointer-events: none;
+      opacity: 0.85;
+      cursor: default;
+    }
+
+    .leave-app .modal-settings-view-only input[type="color"] {
+      opacity: 1;
+    }
+
+    .leave-app .modal-footer {
+      padding: 0 20px 18px;
+    }
+
+    .leave-app .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .leave-app .settings-data-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .leave-app .settings-data-card .card-header {
+      margin-bottom: 0;
+    }
+
+    .leave-app .settings-data-card .btn-row {
+      flex-wrap: wrap;
+    }
+
+    .leave-app .settings-card {
+      padding: 18px 20px 20px;
+    }
+
+    .leave-app .settings-card > legend, .leave-app fieldset.settings-card > legend {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0 6px;
+      margin-left: -6px;
+    }
+
+    .leave-app fieldset {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin: 0;
+    }
+
+    .leave-app .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .leave-app .form-grid label, .leave-app .modal-body label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .leave-app .form-grid .full-width, .leave-app .modal-body .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .leave-app .check {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 8px !important;
+      font-weight: 500 !important;
+      color: var(--text) !important;
+    }
+
+    .leave-app .check input {
+      width: auto !important;
+      accent-color: var(--primary);
+    }
+
+    .leave-app .inline-fieldset {
+      border: 0;
+      padding: 0;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+
+    .leave-app .sub-legend {
+      width: 100%;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0;
+      margin: 0 0 4px;
+    }
+
+    .leave-app .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .leave-app .form-actions-plan {
+      flex-wrap: wrap;
+    }
+
+    .leave-app .help-text {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .leave-app .calc-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .leave-app .calc-preview div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .leave-app .calc-preview strong {
+      color: var(--text);
+      font-family: var(--font-display);
+    }
+
+    .leave-app .form-warning {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* ---------- Modals ---------- */
+
+    .leave-app .modal[hidden] { display: none !important; }
+
+    .leave-app .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      animation: fadeIn 200ms var(--ease);
+    }
+
+    .leave-app .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--overlay);
+    }
+

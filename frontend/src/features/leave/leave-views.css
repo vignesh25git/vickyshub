@@ -1,0 +1,280 @@
+    .leave-app .data-table .meta {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: normal;
+    }
+
+    .leave-app .balances-table {
+      min-width: 480px;
+    }
+
+    .leave-app .balances-table td:nth-child(2), .leave-app .balances-table th:nth-child(2) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leave-app .balances-table .balance-total-row td {
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+
+    .leave-app .opening-intro {
+      margin-top: 6px;
+      max-width: 70ch;
+    }
+
+    .leave-app .opening-form {
+      margin-top: 8px;
+    }
+
+    .leave-app .opening-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .leave-app #opening-snapshot {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .leave-app #opening-snapshot .stat-value {
+      font-size: 1.05rem;
+    }
+
+    @media (max-width: 1100px) {
+      .leave-app .opening-grid, .leave-app #opening-snapshot {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .leave-app .opening-grid, .leave-app #opening-snapshot {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .leave-app .stat {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 4.75rem;
+      min-width: 0;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .leave-app .stat.accent {
+      background: var(--primary-soft);
+    }
+
+    .leave-app .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.25;
+      min-height: 2.5em;
+      display: block;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      hyphens: auto;
+    }
+
+    .leave-app .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-top: auto;
+    }
+
+    .leave-app .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .leave-app .badge-cl { background: color-mix(in srgb, var(--cl) 18%, transparent); color: var(--cl); }
+    .leave-app .badge-el { background: color-mix(in srgb, var(--el) 18%, transparent); color: var(--el); }
+    .leave-app .badge-sl { background: color-mix(in srgb, var(--sl) 18%, transparent); color: var(--sl); }
+    .leave-app .badge-total { background: color-mix(in srgb, var(--total) 18%, transparent); color: var(--total); }
+
+    .leave-app .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .leave-app .chip-muted {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .leave-app .progress {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .leave-app .progress-bar {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #1d4e89);
+      transition: width 500ms var(--ease);
+    }
+
+    .leave-app .widget-body, .leave-app .list-compact {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .leave-app .list-compact {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .leave-app .list-compact li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      animation: fadeUp 360ms var(--ease);
+    }
+
+    .leave-app .list-compact .meta {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .leave-app .empty-hint {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 4px 0;
+    }
+
+    .leave-app .countdown .countdown-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .leave-app .countdown .countdown-label {
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ---------- Toolbar / Tables ---------- */
+
+    .leave-app .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .leave-app .table-totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .leave-app .table-totals strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leave-app .filter-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .leave-app .filter-btn {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .leave-app .filter-btn:hover {
+      color: var(--text);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+
+    .leave-app .filter-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+      font-weight: 700;
+    }
+
+    .leave-app .search-field {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .leave-app .search-field input, .leave-app .toolbar select, .leave-app .form-grid input, .leave-app .form-grid select, .leave-app .form-grid textarea, .leave-app .modal-body textarea, .leave-app .settings-form input, .leave-app .settings-form select, .leave-app .settings-form textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+    }
+
+    .leave-app .search-field input:focus, .leave-app .toolbar select:focus, .leave-app .form-grid input:focus, .leave-app .form-grid select:focus, .leave-app .form-grid textarea:focus, .leave-app .modal-body textarea:focus, .leave-app .settings-form input:focus, .leave-app .settings-form select:focus, .leave-app .settings-form textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus);
+    }
+
+    .leave-app .toolbar select {
+      width: auto;
+      min-width: 150px;
+    }
+
+    .leave-app .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+    }
+

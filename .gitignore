@@ -1,5 +1,7 @@
 .DS_Store
 docker/.env
+docker/backups/
+docker/backups-dev/
 backend/target/
 frontend/node_modules/
 frontend/dist/

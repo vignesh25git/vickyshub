@@ -1,0 +1,230 @@
+
+    .personal-app {
+      --sidebar: #0f1c33;
+      --sidebar-hover: rgba(255,255,255,.08);
+      --sidebar-active: #2f6fed;
+      --bg: #f0f3f8;
+      --surface: #ffffff;
+      --text: #1a2332;
+      --muted: #6b778c;
+      --border: #e2e8f0;
+      --accent: #2f6fed;
+      --accent-soft: #e8f0fe;
+      --danger: #e53e3e;
+      --danger-soft: #fee2e2;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --shadow: 0 1px 3px rgba(15,28,51,.08);
+      --radius: 12px;
+      --sidebar-w: 280px;
+    }
+
+    .personal-app[data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #152238;
+      --text: #e8eef8;
+      --muted: #94a3b8;
+      --border: #243247;
+      --accent-soft: #1a2f55;
+      --danger-soft: #3f1d1d;
+      --shadow: 0 1px 3px rgba(0,0,0,.35);
+    }
+
+    .personal-app * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .personal-app {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .personal-app .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .personal-app .brand {
+      padding: 0 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 16px;
+    }
+    .personal-app .brand h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+    .personal-app .brand p { font-size: 12px; opacity: .65; margin-top: 4px; }
+
+    .personal-app .sidebar-date { font-size: 13px; opacity: .85; margin-bottom: 4px; padding: 0 8px; }
+    .personal-app .sidebar-clock {
+      font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      padding: 0 8px 18px;
+      line-height: 1.2;
+    }
+
+    .personal-app .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .personal-app .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background .15s;
+    }
+    .personal-app .nav-item:hover { background: var(--sidebar-hover); }
+    .personal-app .nav-item.active { background: var(--sidebar-active); }
+    .personal-app .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; opacity: .95; }
+
+    .personal-app .badge-dot {
+      width: 8px; height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      margin-left: auto;
+      display: none;
+    }
+    .personal-app .badge-dot.show { display: block; }
+
+    .personal-app .count-badge {
+      margin-left: auto;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.16);
+      font-size: 11px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .personal-app .count-badge.show { display: inline-flex; }
+    .personal-app .count-badge.hot { background: #ef4444; }
+
+    .personal-app .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .personal-app .side-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.08);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      width: 100%;
+      transition: background .15s;
+    }
+    .personal-app .side-btn:hover { background: rgba(255,255,255,.14); }
+    .personal-app .side-btn svg { width: 18px; height: 18px; }
+
+    .personal-app .side-row { display: flex; gap: 8px; }
+    .personal-app .side-row .side-btn { flex: 1; }
+
+    .personal-app .auto-export {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .personal-app .auto-export svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .personal-app .auto-export span { flex: 1; }
+
+    .personal-app .toggle {
+      width: 42px; height: 24px;
+      background: #475569;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background .2s;
+    }
+    .personal-app .toggle.on { background: #22c55e; }
+    .personal-app .toggle::after {
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: transform .2s;
+    }
+    .personal-app .toggle.on::after { transform: translateX(18px); }
+
+    .personal-app .auto-status {
+      font-size: 11px;
+      color: rgba(255,255,255,.45);
+      padding: 0 4px;
+      line-height: 1.4;
+    }
+
+    .personal-app .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 14px; left: 14px;
+      z-index: 120;
+      background: var(--sidebar);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .personal-app .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 90;
+    }
+    .personal-app .overlay.show { display: block; }
+
+    .personal-app .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 28px 32px;
+      min-height: 100vh;
+      max-width: 1140px;
+    }
+
+    .personal-app .view { display: none; }
+    .personal-app .view.active { display: block; }
+
+    .personal-app .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;

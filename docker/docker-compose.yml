@@ -8,10 +8,13 @@ services:
     environment:
       MYSQL_DATABASE: vickyshub
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USER:-vickyshub}
+      MYSQL_PASSWORD: ${DB_USER_PASSWORD:-${DB_PASSWORD}}
     ports:
       - "127.0.0.1:3308:3306"
     volumes:
       - vickyshub_mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
@@ -20,14 +23,17 @@ services:
 
   backend:
     build: ../backend
+    image: vickyshub-backend
     container_name: vickyshub_backend
     restart: unless-stopped
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/vickyshub?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-vickyshub}
+      SPRING_DATASOURCE_PASSWORD: ${DB_USER_PASSWORD:-${DB_PASSWORD}}
       VICKYSHUB_ADMIN_USERNAME: ${ADMIN_USERNAME}
       VICKYSHUB_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:
@@ -36,12 +42,27 @@ services:
 
   frontend:
     build: ../frontend
+    image: vickyshub-frontend
     container_name: vickyshub_frontend
     restart: unless-stopped
     ports:
       - "127.0.0.1:5174:80"
     depends_on:
       - backend
+
+  backup:
+    image: mysql:8.0
+    container_name: vickyshub_backup
+    restart: unless-stopped
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD}
+    volumes:
+      - ./backups:/backups
+      - ./backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["/bin/sh", "/backup-loop.sh"]
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 volumes:
   vickyshub_mysql_data:

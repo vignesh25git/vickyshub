@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
+import EnvBadge from "../EnvBadge";
 
 function Icon({ children }) {
   return (
@@ -13,18 +14,18 @@ function Icon({ children }) {
 const destinations = [
   { label: "Home", to: "/" },
   { label: "My Trackers", to: "/trackers" },
-  { label: "Personal Tracker", href: "/personal/index.html" },
-  { label: "Mother's Health Tracker", href: "/health/index.html" },
-  { label: "Tax Tracker", href: "/tax/index.html" },
-  { label: "Grocery Tracker", href: "/grocery/index.html" },
-  { label: "Leave Planner", href: "/leave/index.html" },
+  { label: "Personal Tracker", href: "/personal" },
+  { label: "Mother's Health Tracker", href: "/health" },
+  { label: "Tax Tracker", href: "/tax" },
+  { label: "Grocery Tracker", href: "/grocery" },
+  { label: "Leave Planner", href: "/leave" },
   { label: "Reports", to: "/reports" },
   { label: "Settings", to: "/settings" },
   { label: "Backup & Restore", to: "/backup" },
   { label: "About", to: "/about" },
 ];
 
-export default function Shell({ user, onLogout }) {
+export default function Shell({ user, env, onLogout }) {
   const [open, setOpen] = useState(false);
   const [trackersOpen, setTrackersOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -98,11 +99,11 @@ export default function Shell({ user, onLogout }) {
           </button>
           {trackersOpen && (
             <div className="subnav">
-              <a href="/personal/index.html">Personal Tracker</a>
-              <a href="/health/index.html">Mother's Health</a>
-              <a href="/tax/index.html">Tax Tracker</a>
-              <a href="/grocery/index.html">Grocery Tracker</a>
-              <a href="/leave/index.html">Leave Planner</a>
+              <a href="/personal">Personal Tracker</a>
+              <a href="/health">Mother's Health</a>
+              <a href="/tax">Tax Tracker</a>
+              <a href="/grocery">Grocery Tracker</a>
+              <a href="/leave">Leave Planner</a>
             </div>
           )}
           <NavLink to="/reports" className={({ isActive }) => (isActive ? "on" : "")} onClick={() => setOpen(false)}>
@@ -151,6 +152,7 @@ export default function Shell({ user, onLogout }) {
             )}
           </div>
           <div className="topbar-right">
+            <EnvBadge env={env} />
             <div className="note-wrap">
               <button className="icon-btn" type="button" aria-label="Notifications" onClick={() => { setNotesOpen((v) => !v); setUserOpen(false); }}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16z" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>
