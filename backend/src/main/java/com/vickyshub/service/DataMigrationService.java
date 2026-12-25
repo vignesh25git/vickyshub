@@ -7,11 +7,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vickyshub.entity.HealthState;
 import com.vickyshub.entity.PersonalState;
 import com.vickyshub.entity.TaxState;
 import com.vickyshub.entity.UserAccount;
-import com.vickyshub.repository.HealthStateRepository;
 import com.vickyshub.repository.PersonalStateRepository;
 import com.vickyshub.repository.TaxStateRepository;
 import com.vickyshub.repository.UserAccountRepository;
@@ -25,8 +23,6 @@ public class DataMigrationService implements ApplicationRunner {
 
 	private final JdbcTemplate jdbc;
 	private final UserAccountRepository users;
-	private final HealthStateRepository healthStates;
-	private final HealthService health;
 	private final PersonalStateRepository personalStates;
 	private final PersonaService persona;
 	private final TaxStateRepository taxStates;
@@ -36,8 +32,6 @@ public class DataMigrationService implements ApplicationRunner {
 	public DataMigrationService(
 			JdbcTemplate jdbc,
 			UserAccountRepository users,
-			HealthStateRepository healthStates,
-			HealthService health,
 			PersonalStateRepository personalStates,
 			PersonaService persona,
 			TaxStateRepository taxStates,
@@ -45,8 +39,6 @@ public class DataMigrationService implements ApplicationRunner {
 			ObjectMapper mapper) {
 		this.jdbc = jdbc;
 		this.users = users;
-		this.healthStates = healthStates;
-		this.health = health;
 		this.personalStates = personalStates;
 		this.persona = persona;
 		this.taxStates = taxStates;
@@ -59,7 +51,6 @@ public class DataMigrationService implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		try {
 			copyUsers();
-			copyHealth();
 			copyPersonal();
 			copyTax();
 		}
@@ -84,28 +75,6 @@ public class DataMigrationService implements ApplicationRunner {
 				select id, username, full_name, email, password_hash, role, status, created_at
 				from vickyshub.users
 				""");
-	}
-
-	private void copyHealth() {
-		for (HealthState state : healthStates.findAll()) {
-			if (health.hasRows(state.getUserId())) {
-				continue;
-			}
-			UserAccount user = users.findById(state.getUserId()).orElse(null);
-			if (user == null) {
-				continue;
-			}
-			try {
-				JsonNode root = mapper.readTree(state.getPayload());
-				if (root == null || root.isEmpty()) {
-					continue;
-				}
-				health.migrate(user.getUsername(), root);
-			}
-			catch (Exception ignored) {
-				// Keep the old JSON if one user's payload cannot be read.
-			}
-		}
 	}
 
 	private void copyPersonal() {

@@ -15,7 +15,7 @@ const destinations = [
   { label: "Home", to: "/" },
   { label: "My Trackers", to: "/trackers" },
   { label: "Personal Tracker", href: "/personal/index.html" },
-  { label: "Mother's Health Tracker", href: "/health/index.html" },
+  { label: "Mother's Health Tracker", href: "/health" },
   { label: "Tax Tracker", href: "/tax/index.html" },
   { label: "Grocery Tracker", href: "/grocery" },
   { label: "Leave Planner", href: "/leave" },
@@ -100,7 +100,7 @@ export default function Shell({ user, env, onLogout }) {
           {trackersOpen && (
             <div className="subnav">
               <a href="/personal/index.html">Personal Tracker</a>
-              <a href="/health/index.html">Mother's Health</a>
+              <a href="/health">Mother's Health</a>
               <a href="/tax/index.html">Tax Tracker</a>
               <a href="/grocery">Grocery Tracker</a>
               <a href="/leave">Leave Planner</a>

@@ -1,4 +1,4 @@
-package com.vickyshub.dto;
+package com.vickyshub.health.dashboard;
 
 public record HealthDashboardDto(
 		int visitCount,

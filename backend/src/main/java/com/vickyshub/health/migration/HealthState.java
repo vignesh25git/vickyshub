@@ -1,4 +1,4 @@
-package com.vickyshub.entity;
+package com.vickyshub.health.migration;
 
 import java.time.Instant;
 
@@ -9,7 +9,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "health_state")
+@Table(catalog = "vickyshub", name = "health_state")
 public class HealthState {
 
 	@Id

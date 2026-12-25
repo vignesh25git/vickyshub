@@ -1,0 +1,348 @@
+
+.health-app{
+  --blue:#1a6fc4;--blue-dark:#0f4f93;--blue-light:#e8f1fb;
+  --green:#1a9e5c;--green-light:#e6f7ef;
+  --amber:#e07b10;--amber-light:#fff3e0;
+  --red:#d63a3a;--red-light:#fdeaea;
+  --purple:#6c4bb4;--purple-light:#f0ebfb;
+  --sidebar-w:270px;--sidebar-bg:#0b2c54;--sidebar-text:#c8d9ee;
+  --bg:#f0f4f9;--surface:#ffffff;--surface2:#f7f9fc;--border:#dde5ef;
+  --text:#1a2332;--text-muted:#5a6a7e;--text-light:#8899aa;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(26,47,80,.08);--shadow-md:0 4px 24px rgba(26,47,80,.13);
+}
+.health-app[data-theme="dark"]{
+  --bg:#0d1b2e;--surface:#132236;--surface2:#1a2d45;--border:#1e3552;
+  --text:#e2eaf4;--text-muted:#8aabcc;--text-light:#4d7299;
+  --blue-light:#0d2a4a;--green-light:#0b2a1c;--amber-light:#2a1a04;
+  --red-light:#2a0d0d;--purple-light:#1c1430;
+  --shadow:0 2px 12px rgba(0,0,0,.35);--shadow-md:0 4px 24px rgba(0,0,0,.45);
+  --sidebar-bg:#081829;
+}
+.health-app *, .health-app *::before, .health-app *::after{box-sizing:border-box;margin:0;padding:0}
+.health-app{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;line-height:1.6;transition:background .25s,color .25s}
+
+/* ── SIDEBAR ── */
+.health-app .sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:1040;overflow-y:auto;overflow-x:hidden;transition:transform .3s ease}
+.health-app .sidebar-brand{display:flex;align-items:center;gap:12px;padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.health-app .brand-icon{width:42px;height:42px;background:var(--blue);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;flex-shrink:0}
+.health-app .brand-title{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.health-app .brand-sub{color:var(--sidebar-text);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase}
+.health-app .sidebar-datetime{padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.health-app .sidebar-date{color:var(--sidebar-text);font-size:11px}
+.health-app .sidebar-time{color:#fff;font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:1px}
+.health-app .sidebar-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.health-app .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:var(--sidebar-text);cursor:pointer;text-decoration:none;font-size:13.5px;font-weight:500;position:relative;transition:background .15s,color .15s;user-select:none}
+.health-app .nav-item i{font-size:17px;flex-shrink:0}
+.health-app .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.health-app .nav-item.active{background:var(--blue);color:#fff;box-shadow:0 2px 10px rgba(26,111,196,.35)}
+.health-app .badge-dot{width:8px;height:8px;background:#ff4b4b;border-radius:50%;position:absolute;right:12px;top:50%;transform:translateY(-50%);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:translateY(-50%) scale(1)}50%{opacity:.6;transform:translateY(-50%) scale(1.5)}}
+.health-app .sidebar-footer{padding:14px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.health-app .sidebar-btn{width:100%;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;color:var(--sidebar-text);padding:9px 12px;font-size:13px;cursor:pointer;font-family:inherit;transition:background .15s;margin-bottom:5px}
+.health-app .sidebar-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.health-app .sidebar-btn-row{display:flex;gap:6px;margin-top:2px}
+.health-app .sidebar-btn-row .sidebar-btn{flex:1;margin-bottom:0;justify-content:center;padding:8px 10px;font-size:12px}
+.health-app .auto-export-toggle{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:9px 12px;margin-top:6px;cursor:pointer}
+.health-app .auto-export-toggle .ae-label{color:var(--sidebar-text);font-size:12px;display:flex;align-items:center;gap:7px}
+.health-app .ae-switch{width:34px;height:18px;background:#444;border-radius:20px;position:relative;transition:background .2s;flex-shrink:0}
+.health-app .ae-switch::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.health-app .ae-switch.on{background:#1a9e5c}
+.health-app .ae-switch.on::after{left:18px}
+.health-app .ae-next-info{font-size:10px;color:var(--sidebar-text);opacity:.7;margin-top:4px;padding:0 2px;text-align:center}
+
+/* ── MOBILE TOPBAR ── */
+.health-app .mobile-topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--sidebar-bg);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:1050}
+.health-app .sidebar-toggle{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px}
+.health-app .mobile-brand{color:#fff;font-weight:600;font-size:15px;flex:1}
+.health-app .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1039;display:none}
+.health-app .sidebar-overlay.show{display:block}
+
+/* ── MAIN ── */
+.health-app .main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;padding:28px;transition:margin .3s}
+.health-app .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.health-app .page-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-.4px}
+.health-app .page-sub{color:var(--text-muted);font-size:13px;margin-top:2px}
+.health-app .tab-panel{display:none}.health-app .tab-panel.active{display:block}
+
+/* ── DASHBOARD CARDS ── */
+.health-app .dash-card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;transition:box-shadow .2s,transform .2s;height:100%}
+.health-app .dash-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.health-app .dash-card-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.health-app .dash-card-val{font-size:26px;font-weight:700;line-height:1;letter-spacing:-1px;color:var(--text)}
+.health-app .dash-card-lbl{font-size:11.5px;color:var(--text-muted);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+
+/* ── CARD PANEL ── */
+.health-app .card-panel{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.health-app .panel-header{padding:13px 18px;font-weight:600;font-size:13.5px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text)}
+.health-app .panel-body{padding:16px 18px}
+
+/* ── TOOLBAR ── */
+.health-app .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.health-app .toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.health-app .search-wrap{position:relative;flex:1;min-width:200px;max-width:360px}
+.health-app .search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:15px;pointer-events:none}
+.health-app .search-input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:13.5px;outline:none;transition:border-color .15s;font-family:inherit}
+.health-app .search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,196,.12)}
+.health-app .search-input::placeholder{color:var(--text-light)}
+
+/* ── BUTTONS ── */
+.health-app .btn-primary-custom{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:background .15s,box-shadow .15s;white-space:nowrap}
+.health-app .btn-primary-custom:hover{background:var(--blue-dark);box-shadow:0 2px 8px rgba(26,111,196,.3)}
+.health-app .btn-icon{background:none;border:1px solid var(--border);border-radius:7px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:14px;transition:all .15s}
+.health-app .btn-icon:hover{background:var(--blue-light);color:var(--blue);border-color:var(--blue)}
+.health-app .btn-icon.danger:hover{background:var(--red-light);color:var(--red);border-color:var(--red)}
+.health-app .btn-icon.success:hover{background:var(--green-light);color:var(--green);border-color:var(--green)}
+
+/* ── VISIT CARDS ── */
+.health-app .visit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s}
+.health-app .visit-card:hover{box-shadow:var(--shadow-md)}
+.health-app .visit-card-header{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;user-select:none;flex-wrap:wrap}
+.health-app .visit-date-badge{background:var(--blue);color:#fff;border-radius:9px;padding:6px 12px;text-align:center;flex-shrink:0;min-width:60px}
+.health-app .visit-date-badge .day{font-size:20px;font-weight:700;line-height:1}
+.health-app .visit-date-badge .mon{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+.health-app .visit-card-meta{flex:1;min-width:0}
+.health-app .visit-doctor{font-weight:600;font-size:14.5px;color:var(--text)}
+.health-app .visit-hospital{font-size:12.5px;color:var(--text-muted)}
+.health-app .visit-reason{font-size:12px;color:var(--blue);font-weight:500;margin-top:2px}
+.health-app .visit-card-body{padding:0 18px 16px;border-top:1px solid var(--border)}
+.health-app .vitals-row{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.health-app .vital-chip{background:var(--blue-light);color:var(--blue-dark);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px}
+.health-app .detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.health-app .detail-item{background:var(--surface2);border-radius:9px;padding:10px 14px;border:1px solid var(--border)}
+.health-app .detail-label{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+.health-app .detail-value{font-size:13.5px;font-weight:500;color:var(--text);margin-top:2px}
+
+/* ── MEDICINE CARDS ── */
+.health-app .med-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden;transition:box-shadow .2s}
+.health-app .med-card:hover{box-shadow:var(--shadow-md)}
+.health-app .med-card.active{border-left:4px solid var(--green)}
+.health-app .med-card.stopped{border-left:4px solid var(--text-light);opacity:.75}
+.health-app .med-card-body{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}
+.health-app .med-type-icon{width:44px;height:44px;border-radius:11px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.health-app .med-info{flex:1;min-width:0}
+.health-app .med-name{font-weight:600;font-size:14.5px;color:var(--text)}
+.health-app .med-strength{font-size:12px;color:var(--text-muted)}
+.health-app .med-dose-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.health-app .dose-chip{border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:500;display:flex;align-items:center;gap:4px}
+.health-app .dose-chip.morning{background:#fff8e6;color:#b07700}
+.health-app .dose-chip.afternoon{background:#fff0e6;color:#a04400}
+.health-app .dose-chip.night{background:#e6eeff;color:#1a3a8f}
+.health-app .dose-chip.timing{background:var(--green-light);color:var(--green)}
+.health-app .dose-chip.alt{background:var(--purple-light);color:var(--purple)}
+.health-app .status-badge{border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.health-app .status-badge.active{background:var(--green-light);color:var(--green)}
+.health-app .status-badge.stopped{background:#f0f0f0;color:#888}
+.health-app[data-theme="dark"] .status-badge.stopped{background:#2a2a2a;color:#aaa}
+
+/* ── SCHEDULE ── */
+.health-app .schedule-date-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 18px;box-shadow:var(--shadow)}
+.health-app .schedule-date-label{font-weight:600;font-size:15px;flex:1;text-align:center;color:var(--text)}
+.health-app .completion-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.health-app .pct-label{font-size:24px;font-weight:700;color:var(--green);min-width:58px}
+.health-app .bar-wrap{flex:1;background:var(--border);border-radius:20px;height:10px;overflow:hidden}
+.health-app .bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--green),#52d997);transition:width .4s ease}
+.health-app .bar-text{font-size:12.5px;color:var(--text-muted);white-space:nowrap}
+.health-app .schedule-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow)}
+.health-app .schedule-section-header{padding:12px 18px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;background:var(--surface2);border-bottom:1px solid var(--border);color:var(--text)}
+.health-app .schedule-med-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);transition:background .15s}
+.health-app .schedule-med-row:last-child{border-bottom:none}
+.health-app .schedule-med-row:hover{background:var(--surface2)}
+.health-app .schedule-med-row input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--green);flex-shrink:0}
+.health-app .schedule-med-row.done .med-sched-name{text-decoration:line-through;color:var(--text-muted)}
+.health-app .med-sched-name{font-weight:500;font-size:13.5px;flex:1;min-width:0}
+.health-app .med-sched-timing{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.health-app .med-sched-stock{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.health-app .med-sched-stock.ok{background:var(--green-light);color:var(--green)}
+.health-app .med-sched-stock.low{background:var(--amber-light);color:var(--amber)}
+.health-app .med-sched-stock.out{background:var(--red-light);color:var(--red)}
+.health-app .med-sched-stock.na{background:var(--surface2);color:var(--text-muted)}
+
+/* ── TABLE ── */
+.health-app .table-custom{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.health-app .table-custom thead th{background:var(--surface2);padding:12px 14px;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap}
+.health-app .table-custom tbody td{padding:12px 14px;font-size:13.5px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.health-app .table-custom tbody tr:last-child td{border-bottom:none}
+.health-app .table-custom tbody tr:hover td{background:var(--surface2)}
+.health-app .stock-chip{border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600}
+.health-app .stock-chip.ok{background:var(--green-light);color:var(--green)}
+.health-app .stock-chip.low{background:var(--amber-light);color:var(--amber)}
+.health-app .stock-chip.out{background:var(--red-light);color:var(--red)}
+.health-app .stock-ok{color:var(--green);font-weight:600}
+.health-app .stock-low{color:var(--amber);font-weight:600}
+.health-app .stock-out{color:var(--red);font-weight:600}
+
+/* ── ALERTS ── */
+.health-app .alert-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.health-app .alert-card.low{border-left:4px solid var(--amber)}
+.health-app .alert-card.out{border-left:4px solid var(--red)}
+.health-app .alert-card-body{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}
+.health-app .alert-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.health-app .alert-icon.low{background:var(--amber-light);color:var(--amber)}
+.health-app .alert-icon.out{background:var(--red-light);color:var(--red)}
+.health-app .alert-info{flex:1;min-width:0}
+.health-app .alert-med-name{font-weight:600;font-size:14.5px}
+.health-app .alert-stats{display:flex;gap:16px;margin-top:4px;flex-wrap:wrap}
+.health-app .alert-stat{font-size:12px;color:var(--text-muted)}
+.health-app .alert-stat strong{color:var(--text)}
+
+/* ── REPORTS ── */
+.health-app .report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;cursor:pointer;transition:box-shadow .2s,transform .2s;text-align:center;height:100%}
+.health-app .report-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.health-app .report-card-icon{font-size:38px;margin-bottom:12px}
+.health-app .report-card-title{font-weight:600;font-size:14.5px;margin-bottom:6px;color:var(--text)}
+.health-app .report-card-desc{font-size:12.5px;color:var(--text-muted)}
+
+/* ── FORM ── */
+.health-app .form-section-title{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);padding:6px 0 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.health-app .form-control, .health-app .form-select{background:var(--surface2)!important;border-color:var(--border)!important;color:var(--text)!important;font-family:'Inter',sans-serif!important;border-radius:8px!important;font-size:13.5px!important}
+.health-app .form-control:focus, .health-app .form-select:focus{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(26,111,196,.12)!important;background:var(--surface)!important}
+.health-app .form-label{font-size:12.5px;font-weight:500;color:var(--text-muted);margin-bottom:5px}
+
+/* ── MODAL ── */
+.health-app .modal-content{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.health-app .modal-header-custom{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;border-radius:var(--radius) var(--radius) 0 0;padding:16px 20px}
+.health-app .modal-header-custom .modal-title{font-size:15px;font-weight:600}
+.health-app .modal-body{padding:20px;background:var(--surface)}
+.health-app .modal-footer{border-top:1px solid var(--border);padding:14px 20px;background:var(--surface2)}
+
+/* ── PAGINATION ── */
+.health-app .pagination .page-link{background:var(--surface);border-color:var(--border);color:var(--text);font-size:13px;border-radius:7px!important;margin:0 2px}
+.health-app .pagination .page-item.active .page-link{background:var(--blue);border-color:var(--blue);color:#fff}
+.health-app .pagination .page-link:hover{background:var(--blue-light);color:var(--blue)}
+
+/* ── MISC ── */
+.health-app .review-badge{display:inline-flex;align-items:center;gap:5px;background:var(--purple-light);color:var(--purple);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:500}
+.health-app .review-badge.soon{background:var(--red-light);color:var(--red)}
+.health-app .review-badge.today{background:var(--amber-light);color:var(--amber)}
+.health-app .upcoming-review-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.health-app .upcoming-review-item:last-child{border-bottom:none}
+.health-app .empty-state{text-align:center;padding:36px 20px;color:var(--text-muted)}
+.health-app .empty-state i{font-size:44px;display:block;margin-bottom:10px;opacity:.35}
+.health-app .empty-state p{font-size:14px}
+.health-app .no-results{text-align:center;padding:40px;color:var(--text-muted);font-size:14px}
+.health-app .section-divider{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;font-weight:500;padding:10px 0 4px;border-top:1px solid var(--border);margin-top:4px}
+.health-app .section-divider:first-child{border-top:none;margin-top:0;padding-top:0}
+.health-app .collapse-icon{transition:transform .25s}
+.health-app .collapsed .collapse-icon{transform:rotate(-90deg)}
+.health-app .toast-custom{border-radius:10px;border:none;box-shadow:0 4px 20px rgba(0,0,0,.2);font-family:'Inter',sans-serif;font-size:13.5px;min-width:260px}
+.health-app .toast-custom.success{background:#1a9e5c;color:#fff}
+.health-app .toast-custom.error{background:#d63a3a;color:#fff}
+.health-app .toast-custom.info{background:var(--blue);color:#fff}
+.health-app .toast-custom.warning{background:var(--amber);color:#fff}
+.health-app .text-blue{color:var(--blue)!important}
+.health-app .fw-600{font-weight:600}
+.health-app .fs-12{font-size:12px}
+.health-app .fs-13{font-size:13px}
+.health-app ::-webkit-scrollbar{width:6px;height:6px}
+.health-app ::-webkit-scrollbar-track{background:transparent}
+.health-app ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.health-app ::-webkit-scrollbar-thumb:hover{background:var(--text-light)}
+
+/* ── VITALS TRACKER ── */
+.health-app .vitals-summary-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.health-app .vital-stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.health-app .vital-stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.health-app .vital-stat-card.bp::before{background:#e04444}
+.health-app .vital-stat-card.sugar::before{background:#e07b10}
+.health-app .vital-stat-card.spo2::before{background:#1a6fc4}
+.health-app .vital-stat-card.temp::before{background:#6c4bb4}
+.health-app .vital-stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;color:var(--text-muted);margin-bottom:6px}
+.health-app .vital-stat-val{font-size:24px;font-weight:700;letter-spacing:-1px;font-family:'JetBrains Mono',monospace}
+.health-app .vital-stat-unit{font-size:12px;color:var(--text-muted);margin-top:2px}
+.health-app .vital-stat-time{font-size:10.5px;color:var(--text-light);margin-top:4px}
+.health-app .vital-stat-card.bp .vital-stat-val{color:#e04444}
+.health-app .vital-stat-card.sugar .vital-stat-val{color:#e07b10}
+.health-app .vital-stat-card.spo2 .vital-stat-val{color:#1a6fc4}
+.health-app .vital-stat-card.temp .vital-stat-val{color:#6c4bb4}
+.health-app .vital-stat-card.pulse::before{background:#c0396b}
+.health-app .vital-stat-card.pulse .vital-stat-val{color:#c0396b}
+.health-app .vlog-chip.pulse{background:#fde8f0;color:#c0396b}
+.health-app .vlog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden;transition:box-shadow .2s}
+.health-app .vlog-card:hover{box-shadow:var(--shadow-md)}
+.health-app .vlog-card-body{display:flex;align-items:center;gap:14px;padding:13px 18px;flex-wrap:wrap}
+.health-app .vlog-date-badge{background:var(--blue);color:#fff;border-radius:9px;padding:5px 11px;text-align:center;flex-shrink:0;min-width:52px}
+.health-app .vlog-date-badge .vday{font-size:18px;font-weight:700;line-height:1}
+.health-app .vlog-date-badge .vmon{font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.health-app .vlog-readings{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.health-app .vlog-chip{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:500}
+.health-app .vlog-chip.bp{background:#fdeaea;color:#c0392b}
+.health-app .vlog-chip.sugar{background:#fff3e0;color:#a04a00}
+.health-app .vlog-chip.spo2{background:#e8f1fb;color:#0f4f93}
+.health-app .vlog-chip.temp{background:#f0ebfb;color:#5a3a9a}
+.health-app .vlog-chip.normal{opacity:.7}
+.health-app .vlog-time{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.health-app .vlog-comment{font-size:12px;color:var(--text-muted);font-style:italic;margin-top:3px;width:100%}
+.health-app .vital-range-hint{font-size:10.5px;color:var(--text-light);margin-top:2px}
+.health-app .range-ok{color:var(--green)!important;font-weight:600}
+.health-app .range-warn{color:var(--amber)!important;font-weight:600}
+.health-app .range-high{color:var(--red)!important;font-weight:600}
+/* Chart bars */
+.health-app .vchart-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.health-app .vchart-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--border);background:var(--surface2);padding:0 8px}
+.health-app .vchart-tab{background:none;border:none;border-bottom:2px solid transparent;padding:12px 16px;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:color .15s,border-color .15s;margin-bottom:-1px}
+.health-app .vchart-tab:hover{color:var(--text)}
+.health-app .vchart-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.health-app .vchart-tab .vtab-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.health-app .vchart-wrap{padding:20px 22px 22px}
+.health-app .vchart-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.health-app .vchart-meta{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-light)}
+.health-app .vchart-bars{display:flex;align-items:flex-end;gap:8px;height:180px}
+.health-app .vchart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.health-app .vchart-bar{width:100%;max-width:48px;border-radius:6px 6px 0 0;min-height:3px;transition:height .4s ease;margin:0 auto}
+.health-app .vchart-blabel{font-size:10px;color:var(--text-muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.health-app .vchart-bval{font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-weight:500}
+.health-app .vchart-empty{padding:48px 20px;text-align:center;color:var(--text-muted);font-size:13px}
+
+/* Medicines status tabs */
+.health-app .med-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.health-app .med-tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 18px;font-size:13.5px;font-weight:500;color:var(--text-muted);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.health-app .med-tab:hover{color:var(--text)}
+.health-app .med-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.health-app .med-tab-count{font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-muted);border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
+.health-app .med-tab.active .med-tab-count{background:var(--blue-light);color:var(--blue)}
+.health-app .med-tab.stopped.active{color:#8a5a00;border-bottom-color:var(--amber)}
+.health-app .med-tab.stopped.active .med-tab-count{background:var(--amber-light);color:var(--amber)}
+
+/* Schedule slot tabs */
+.health-app .sched-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.health-app .sched-tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 16px;font-size:13.5px;font-weight:500;color:var(--text-muted);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.health-app .sched-tab:hover{color:var(--text)}
+.health-app .sched-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.health-app .sched-tab-count{font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-muted);border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
+.health-app .sched-tab.active .sched-tab-count{background:var(--blue-light);color:var(--blue)}
+.health-app .sched-tab.occasional.active{color:var(--amber);border-bottom-color:var(--amber)}
+.health-app .sched-tab.occasional.active .sched-tab-count{background:var(--amber-light);color:var(--amber)}
+
+/* Inventory / planner */
+.health-app .inv-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.health-app .inv-tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 18px;font-size:13.5px;font-weight:500;color:var(--text-muted);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.health-app .inv-tab:hover{color:var(--text)}
+.health-app .inv-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.health-app .planner-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+.health-app .planner-bar .form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin-bottom:4px}
+.health-app .planner-bar .form-control, .health-app .planner-bar .form-select{font-size:13.5px;min-width:140px}
+.health-app .planner-hint{font-size:12.5px;color:var(--text-muted);flex:1;min-width:180px;padding-bottom:6px}
+.health-app .buy-need{color:var(--red);font-weight:700}
+.health-app .buy-ok{color:var(--green);font-weight:600}
+
+/* ── RESPONSIVE ── */
+@media(max-width:991px){
+  .health-app .sidebar{transform:translateX(-100%)}
+  .health-app .sidebar.open{transform:translateX(0);box-shadow:4px 0 24px rgba(0,0,0,.3)}
+  .health-app .main-content{margin-left:0;padding:72px 16px 24px}
+}
+@media(max-width:575px){
+  .health-app .main-content{padding:66px 12px 20px}
+  .health-app .page-title{font-size:20px}
+  .health-app .toolbar{flex-direction:column;align-items:stretch}
+  .health-app .search-wrap{max-width:100%}
+  .health-app .toolbar-right{justify-content:space-between}
+}
+
+.health-app { min-height: 100vh; display: flex; font-family: Inter, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+.health-env { position: fixed; right: 12px; bottom: 12px; z-index: 2000; }
+.health-app .mobile-topbar { display: none; }
+@media (max-width: 991px) {
+  .health-app .mobile-topbar { display: flex; }
+}

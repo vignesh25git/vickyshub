@@ -1,4 +1,4 @@
-package com.vickyshub.entity;
+package com.vickyshub.health.schedule;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(catalog = "health", name = "schedule_log")
-public class HealthScheduleLog {
+public class ScheduleLog {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

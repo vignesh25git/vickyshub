@@ -1,4 +1,4 @@
-package com.vickyshub.entity;
+package com.vickyshub.health.inventory;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(catalog = "health", name = "inventory")
-public class HealthInventory {
+public class InventoryItem {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
