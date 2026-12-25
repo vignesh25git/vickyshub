@@ -18,7 +18,7 @@ const destinations = [
   { label: "Mother's Health Tracker", href: "/health/index.html" },
   { label: "Tax Tracker", href: "/tax/index.html" },
   { label: "Grocery Tracker", href: "/grocery" },
-  { label: "Leave Planner", href: "/leave/index.html" },
+  { label: "Leave Planner", href: "/leave" },
   { label: "Reports", to: "/reports" },
   { label: "Settings", to: "/settings" },
   { label: "Backup & Restore", to: "/backup" },
@@ -103,7 +103,7 @@ export default function Shell({ user, env, onLogout }) {
               <a href="/health/index.html">Mother's Health</a>
               <a href="/tax/index.html">Tax Tracker</a>
               <a href="/grocery">Grocery Tracker</a>
-              <a href="/leave/index.html">Leave Planner</a>
+              <a href="/leave">Leave Planner</a>
             </div>
           )}
           <NavLink to="/reports" className={({ isActive }) => (isActive ? "on" : "")} onClick={() => setOpen(false)}>

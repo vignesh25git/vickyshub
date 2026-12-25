@@ -8,13 +8,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.vickyshub.entity.HealthState;
-import com.vickyshub.entity.LeaveState;
 import com.vickyshub.entity.PersonalState;
 import com.vickyshub.entity.TaxState;
 import com.vickyshub.entity.UserAccount;
-import com.vickyshub.dto.LeaveBackupRequest;
 import com.vickyshub.repository.HealthStateRepository;
-import com.vickyshub.repository.LeaveStateRepository;
 import com.vickyshub.repository.PersonalStateRepository;
 import com.vickyshub.repository.TaxStateRepository;
 import com.vickyshub.repository.UserAccountRepository;
@@ -28,8 +25,6 @@ public class DataMigrationService implements ApplicationRunner {
 
 	private final JdbcTemplate jdbc;
 	private final UserAccountRepository users;
-	private final LeaveStateRepository leaveStates;
-	private final LeaveService leave;
 	private final HealthStateRepository healthStates;
 	private final HealthService health;
 	private final PersonalStateRepository personalStates;
@@ -41,8 +36,6 @@ public class DataMigrationService implements ApplicationRunner {
 	public DataMigrationService(
 			JdbcTemplate jdbc,
 			UserAccountRepository users,
-			LeaveStateRepository leaveStates,
-			LeaveService leave,
 			HealthStateRepository healthStates,
 			HealthService health,
 			PersonalStateRepository personalStates,
@@ -52,8 +45,6 @@ public class DataMigrationService implements ApplicationRunner {
 			ObjectMapper mapper) {
 		this.jdbc = jdbc;
 		this.users = users;
-		this.leaveStates = leaveStates;
-		this.leave = leave;
 		this.healthStates = healthStates;
 		this.health = health;
 		this.personalStates = personalStates;
@@ -68,7 +59,6 @@ public class DataMigrationService implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		try {
 			copyUsers();
-			copyLeave();
 			copyHealth();
 			copyPersonal();
 			copyTax();
@@ -94,29 +84,6 @@ public class DataMigrationService implements ApplicationRunner {
 				select id, username, full_name, email, password_hash, role, status, created_at
 				from vickyshub.users
 				""");
-	}
-
-	private void copyLeave() {
-		for (LeaveState state : leaveStates.findAll()) {
-			if (leave.hasRows(state.getUserId())) {
-				continue;
-			}
-			UserAccount user = users.findById(state.getUserId()).orElse(null);
-			if (user == null) {
-				continue;
-			}
-			try {
-				JsonNode root = mapper.readTree(state.getPayload());
-				if (root == null || root.isEmpty()) {
-					continue;
-				}
-				LeaveBackupRequest request = mapper.treeToValue(root, LeaveBackupRequest.class);
-				leave.replaceFromBackup(user.getUsername(), request);
-			}
-			catch (Exception ignored) {
-				// Keep the old JSON if one user's payload cannot be read.
-			}
-		}
 	}
 
 	private void copyHealth() {
