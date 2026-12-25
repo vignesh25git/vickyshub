@@ -7,13 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vickyshub.entity.TaxState;
-import com.vickyshub.entity.UserAccount;
-import com.vickyshub.repository.TaxStateRepository;
 import com.vickyshub.repository.UserAccountRepository;
-
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 @Component
 @Order(10)
@@ -21,21 +15,10 @@ public class DataMigrationService implements ApplicationRunner {
 
 	private final JdbcTemplate jdbc;
 	private final UserAccountRepository users;
-	private final TaxStateRepository taxStates;
-	private final TaxService tax;
-	private final ObjectMapper mapper;
 
-	public DataMigrationService(
-			JdbcTemplate jdbc,
-			UserAccountRepository users,
-			TaxStateRepository taxStates,
-			TaxService tax,
-			ObjectMapper mapper) {
+	public DataMigrationService(JdbcTemplate jdbc, UserAccountRepository users) {
 		this.jdbc = jdbc;
 		this.users = users;
-		this.taxStates = taxStates;
-		this.tax = tax;
-		this.mapper = mapper;
 	}
 
 	@Override
@@ -43,7 +26,6 @@ public class DataMigrationService implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		try {
 			copyUsers();
-			copyTax();
 		}
 		catch (RuntimeException ex) {
 			org.slf4j.LoggerFactory.getLogger(DataMigrationService.class)
@@ -66,27 +48,5 @@ public class DataMigrationService implements ApplicationRunner {
 				select id, username, full_name, email, password_hash, role, status, created_at
 				from vickyshub.users
 				""");
-	}
-
-	private void copyTax() {
-		for (TaxState state : taxStates.findAll()) {
-			if (tax.hasRows(state.getUserId())) {
-				continue;
-			}
-			UserAccount user = users.findById(state.getUserId()).orElse(null);
-			if (user == null) {
-				continue;
-			}
-			try {
-				JsonNode root = mapper.readTree(state.getPayload());
-				if (root == null || root.isEmpty()) {
-					continue;
-				}
-				tax.migrate(user.getUsername(), root);
-			}
-			catch (Exception ignored) {
-				// Keep the old JSON if one user's payload cannot be read.
-			}
-		}
 	}
 }

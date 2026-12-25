@@ -1,0 +1,229 @@
+
+  <button class="menu" id="menuBtn">Menu</button>
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div><div class="brand-title">Tax Tracker</div><div class="brand-sub">Income tax</div></div>
+    </div>
+    <div class="side-clock"><div class="side-date" id="sideDate"></div><div class="side-time" id="sideTime"></div></div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="tax">Tax details</button>
+      <button class="nav-item" data-view="comp">Computation</button>
+      <button class="nav-item" data-view="define">My definition</button>
+      <button class="nav-item" data-view="earnings">Earnings</button>
+      <button class="nav-item" data-view="deductions">Deductions</button>
+      <button class="nav-item" data-view="rent">Properties</button>
+      <button class="nav-item" data-view="advance">Advance tax</button>
+      <button class="nav-item" data-view="invest">Investments</button>
+      <button class="nav-item" data-view="stocks">Stocks &amp; gains</button>
+      <button class="nav-item" data-view="other">Other income</button>
+      <button class="nav-item" data-view="filing">Office vs ITR</button>
+      <button class="nav-item" data-view="takehome">Take home</button>
+      <button class="nav-item" data-view="slabs">Slabs</button>
+    </nav>
+    <div class="side-foot">
+      <button class="side-btn" id="backHubBtn">Back to Vickyshub</button>
+      <button class="side-btn" id="themeBtn">Dark mode</button>
+      <button class="side-btn" id="loadBackupBtn" hidden>Load old backup</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="loadError" hidden style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#fde8e8;color:#9b1c1c;"></div>
+    <div class="page-head">
+      <div>
+        <h1 id="pageTitle">Tax details</h1>
+        <p class="sub" id="pageSub">Enter earnings and deductions — tax updates as you type</p>
+      </div>
+      <div class="toolbar">
+        <select id="fy"></select>
+        <div class="seg" id="regimeSeg">
+          <button type="button" data-regime="new">New regime</button>
+          <button type="button" data-regime="old">Old regime</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="view active" id="view-tax">
+      <div class="note-bar" id="regimeNote"></div>
+      <div class="grid-3" id="taxStats"></div>
+      <div class="sub-tabs" id="taxTabs" style="margin-top:16px">
+        <button type="button" class="sub-tab active" data-tax="add">Add</button>
+        <button type="button" class="sub-tab" data-tax="deduct">Deduct</button>
+        <button type="button" class="sub-tab" data-tax="compute">Computation</button>
+        <button type="button" class="sub-tab" data-tax="recovered">Tax recovered &amp; balance</button>
+        <button type="button" class="sub-tab" data-tax="howtax">Tax on total income</button>
+      </div>
+      <div class="sub-panel active" id="tax-add">
+        <div class="card"><div class="card-h">Add</div><div class="card-b ledger" id="addBox"></div></div>
+      </div>
+      <div class="sub-panel" id="tax-deduct">
+        <div class="card"><div class="card-h">Deduct</div><div class="card-b ledger" id="dedBox"></div></div>
+      </div>
+      <div class="sub-panel" id="tax-compute">
+        <div class="card"><div class="card-h">Computation</div><div class="card-b ledger" id="compute"></div></div>
+      </div>
+      <div class="sub-panel" id="tax-recovered">
+        <div class="card"><div class="card-h">Tax recovered &amp; balance</div><div class="card-b ledger" id="payBox"></div></div>
+      </div>
+      <div class="sub-panel" id="tax-howtax">
+        <p class="hint" style="margin-bottom:12px">This is only the slab tax on <strong>total income</strong> (the figure after deductions). 87A rebate, cess and capital-gains special rates come after this — see Computation.</p>
+        <div class="grid-2" id="howTaxBox"></div>
+      </div>
+      <p class="hint" style="margin-top:14px">Planning estimate. 4% cess included. Confirm against Form 16 before filing. Each financial year is saved separately for the signed-in person.</p>
+    </section>
+
+    <section class="view" id="view-comp">
+      <div class="grid-2" id="compCols" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div>
+      <p class="hint" style="margin-top:12px">Office = salary only, as on Form 16. ITR = salary plus properties, other income, dividends and capital gains. The New / Old regime buttons apply to both.</p>
+    </section>
+
+    <section class="view" id="view-advance">
+      <div class="card"><div class="card-h">Advance tax payments made</div><div id="advBox"></div></div>
+      <p class="hint" style="margin-top:10px">Payments you make yourself (not office TDS). They reduce the balance on Tax recovered &amp; balance. Due dates are the usual instalments — change the amount when you pay. Extra rows can be removed.</p>
+    </section>
+
+    <section class="view" id="view-other">
+      <div class="card"><div class="card-h">Other income</div><div id="otherBox"></div></div>
+      <p class="hint" style="margin-top:10px">Savings-bank interest, FD interest, and anything else besides salary. Added to taxable income. Tick 80TTA on savings-bank interest (old regime only, ₹10,000 cap).</p>
+    </section>
+
+    <section class="view" id="view-invest">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-h">Add a purchase</div>
+        <div class="card-b toolbar" style="margin:0;align-items:flex-end">
+          <label class="hint">Type<br><select id="invType"></select></label>
+          <label class="hint">Name<br><input type="text" id="invName"></label>
+          <label class="hint">Buy date<br><input type="date" class="inp" id="invDate"></label>
+          <label class="hint">Quantity / units<br><input type="number" id="invQty" min="0" step="any"></label>
+          <label class="hint">Buy price per unit<br><input type="number" id="invPrice" min="0" step="any"></label>
+          <label class="hint">Buy charges (total)<br><input type="number" id="invCharges" min="0" step="any"></label>
+          <label class="hint">31 Jan 2018 price (equity bought before Feb 2018)<br><input type="number" id="invFmv" min="0" step="any"></label>
+          <button type="button" class="btn btn-p" id="invAdd">+ Add</button>
+        </div>
+      </div>
+      <div class="card scroll" style="margin-bottom:16px"><div class="card-h">Holdings</div><div id="invHold"></div></div>
+      <div class="card" id="invSell" style="display:none;margin-bottom:16px">
+        <div class="card-h" id="invSellTitle">Sell</div>
+        <div class="card-b toolbar" style="margin:0;align-items:flex-end">
+          <label class="hint">Sale date<br><input type="date" class="inp" id="sellDate"></label>
+          <label class="hint">Quantity<br><input type="number" id="sellQty" min="0" step="any"></label>
+          <label class="hint">Sale price per unit<br><input type="number" id="sellPrice" min="0" step="any"></label>
+          <label class="hint">Brokerage etc. (not STT)<br><input type="number" id="sellCharges" min="0" step="any"></label>
+          <button type="button" class="btn btn-p" id="sellSave">Record sale</button>
+          <button type="button" class="btn btn-g" id="sellCancel">Cancel</button>
+        </div>
+      </div>
+      <div class="card scroll"><div class="card-h">Purchases</div><div id="invLots"></div></div>
+      <p class="hint" style="margin-top:10px">Selling uses your oldest units first (FIFO) and adds the sale to Stocks &amp; gains in the financial year of the sale date. To undo a sale, remove its row there. Keep each demat account under its own name (e.g. "INFY - Zerodha"), as FIFO applies per account. Not covered: property, crypto, SGBs, international funds, bonus or split adjustments, losses carried from earlier years.</p>
+    </section>
+
+    <section class="view" id="view-stocks">
+      <div class="grid-3" id="stockHero" style="margin-bottom:16px"></div>
+      <div class="card scroll" style="margin-bottom:16px">
+        <div class="card-h">Stock / MF sales</div>
+        <div id="salesBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-h">Dividends</div>
+        <div id="divBox"></div>
+      </div>
+      <p class="hint" style="margin-top:10px">Sale value minus cost is the gain. Equity STCG is taxed at a special rate (111A). Equity LTCG is 112A — first ₹1.25 lakh exempt (from FY 2025–26), then a special rate. Other STCG goes into slab income. Other LTCG is taxed at a special rate. Dividends are slab income. None of this is in office TDS / Form 16.</p>
+    </section>
+
+    <section class="view" id="view-takehome">
+      <div class="toolbar"><label class="hint">Payslip month</label><select id="takeHomeMonth"></select><label class="switch pt-toggle" title="When ON, professional tax is reduced from taxable income in the tax calculation"><input type="checkbox" data-pttoggle><span class="switch-ui"></span><span class="hint">Deduct Profession tax from taxable income</span></label></div>
+      <div class="card" id="slipBox"></div>
+    </section>
+
+    <section class="view" id="view-filing">
+      <p class="note-bar">Office TDS is on salary only. Property rent / loan is not in Form 16. This page splits remaining tax the way payroll sees it vs what you actually owe when you file.</p>
+      <div class="grid-3" id="filingHero"></div>
+      <div class="grid-2" style="margin-top:16px" id="filingCols"></div>
+    </section>
+
+    <section class="view" id="view-define">
+      <div class="toolbar">
+        <button class="btn btn-p" id="applyAll">Apply to months without TDS</button>
+        <button type="button" class="btn btn-g" id="copyDefPrev">Copy from previous year</button>
+      </div>
+      <div class="card">
+        <div class="card-h">Earning definition — monthly and annual</div>
+        <div id="defTable"></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Type monthly or annual (the other fills as ×12 / ÷12). Changes apply only to Earnings months where Income Tax is still 0. Months that already have TDS keep their old salary figures (those payslips are locked). Food exemption: ₹200 per meal from FY 2026–27 (₹8,800/month if 2 meals × 22 days) under both regimes. Anything above the cap stays taxable.</p>
+    </section>
+
+    <section class="view" id="view-earnings">
+      <div class="card" style="margin-bottom:12px;padding:14px 16px" id="tdsPlanEarn"></div>
+      <div class="card" style="margin-bottom:12px;padding:14px 16px" id="earnGross"></div>
+      <div class="card scroll">
+        <div class="card-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Salary details (₹) <button type="button" class="btn btn-g" id="earnColsBtn">⚙ Columns</button></div>
+        <div id="earnTable"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-deductions">
+      <div class="sub-tabs" id="dedTabs">
+        <button type="button" class="sub-tab active" data-ded="c80">Sec 80C</button>
+        <button type="button" class="sub-tab" data-ded="via">Chapter VI-A</button>
+        <button type="button" class="sub-tab" data-ded="ccd">Sec 80CCD</button>
+        <button type="button" class="sub-tab" data-ded="extra">Additional information</button>
+      </div>
+      <div class="sub-panel active" id="ded-c80">
+        <div class="card scroll"><div class="card-h">Deductions from income — Sec 80C</div><div id="c80"></div></div>
+      </div>
+      <div class="sub-panel" id="ded-via">
+        <div class="card scroll"><div class="card-h">Deductions from income — Chapter VI-A</div><div id="via"></div></div>
+      </div>
+      <div class="sub-panel" id="ded-ccd">
+        <div class="card scroll"><div class="card-h">Deductions from income — Sec 80CCD</div><div id="ccd"></div></div>
+      </div>
+      <div class="sub-panel" id="ded-extra">
+        <div class="card"><div class="card-h">Additional information</div><div class="card-b" id="extra"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-rent">
+      <div class="toolbar">
+        <button class="btn btn-p" id="addProp">+ Add property</button>
+        <button type="button" class="btn btn-g" id="copyPropsPrev">Copy properties from previous year</button>
+      </div>
+      <div class="card scroll" id="propBox"></div>
+    </section>
+
+    <section class="view" id="view-slabs">
+      <div class="toolbar">
+        <button type="button" class="btn btn-p" id="editSlabs">Edit slabs</button>
+        <button type="button" class="btn btn-g" id="addFy">Add next financial year</button>
+        <button type="button" class="btn btn-g" id="delFy">Delete this year</button>
+      </div>
+      <p class="hint" id="slabHint" style="margin-bottom:12px"></p>
+      <div class="grid-2" id="slabBox"></div>
+    </section>
+  </main>
+  <div class="modal-back" id="taxModalBack">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-h"><span id="taxModalTitle">Tax on total income</span><button type="button" class="btn btn-g" id="taxModalX">Close</button></div>
+      <div class="modal-b" id="taxModalBody"></div>
+      <div class="modal-f"><button type="button" class="btn btn-g" id="taxModalClose">Close</button></div>
+    </div>
+  </div>
+  <div class="modal-back" id="propModalBack">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-h"><span id="propModalTitle">Property</span><button type="button" class="btn btn-g" id="propModalX">Close</button></div>
+      <div class="modal-b" id="propModalBody"></div>
+      <div class="modal-f" id="propModalFoot"></div>
+    </div>
+  </div>
+  <div class="modal-back" id="colsModalBack">
+    <div class="modal" role="dialog" aria-modal="true" style="width:min(560px,100%)">
+      <div class="modal-h"><span>Configure earnings columns</span><button type="button" class="btn btn-g" id="colsModalX">Close</button></div>
+      <div class="modal-b" id="colsModalBody"></div>
+      <div class="modal-f"><button type="button" class="btn btn-p" id="colsModalDone">Done</button></div>
+    </div>
+  </div>
+  <input type="file" id="file" accept="application/json" hidden />
+  <div class="toast" id="toast"></div>
+

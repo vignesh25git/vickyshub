@@ -132,3 +132,42 @@ Browser check on the throwaway UI (`127.0.0.1:5178`):
 - Phone layout used the collapsed menu. Desktop layout showed the same tabs.
 - Grocery still opened after Personal.
 
+## Phase 5 — Tax refactor
+
+Commands:
+
+```
+cd backend && mvn test
+cd frontend && npm run build
+docker compose -f docker/docker-compose.yml --env-file docker/.env build
+```
+
+Results:
+
+- `mvn test`: 31 tests, 0 failures, 0 errors. `BUILD SUCCESS`. Exit 0.
+- `npm run build`: Vite built the frontend. Exit 0.
+- `docker compose build`: `vickyshub-backend` and `vickyshub-frontend` built. Exit 0.
+
+Failures: none.
+
+Copy proof (not live):
+
+- Source copy `vickyshub_grocery_copy` on `127.0.0.1:3311` stayed at Flyway 9.
+- Live MySQL on `127.0.0.1:3308` stayed at Flyway 8.
+- A throwaway restore on `127.0.0.1:3314` was migrated to Flyway 13 by a backend on port 8086.
+- Tax counts stayed setting 1, fy_rule 0, year 4, month_earning 48, definition 44, deduction 80, property 8, holding 5, sale 1, dividend 3, advance_payment 16, other_income 13.
+- Money totals stayed earning gross 1858104.00, PF+VPF 78552.00, income tax 99270.00, property rent 3388958.00, interest 284599.00, principal 480881.00, holding cost 45394.45, sale 705.00, dividend 246.00, advance 5000.00, other income 62849.00.
+- Compute results for FY 2024-25, 2025-26, 2026-27, and 2027-28 matched the recorded old API results, including used tax, total income, house property, and 80C raw.
+- Dashboard for FY 2026-27 stayed cheaper new, newTax 148908.0, oldTax 323654.0, TDS remain 49638.0.
+- FY 2026-27 Property 2 stayed `hasLoan` true, interest 284599.00, principal 480881.00.
+- `tax.migration_run` for user 1 is SUCCESS.
+
+Browser check on the throwaway UI (`127.0.0.1:5178`):
+
+- Tax details, Computation, My definition, Earnings, Deductions, Properties, Advance tax, Investments, Stocks & gains, Other income, Office vs ITR, Take home, and Slabs opened with the copied records.
+- Computation How? opened the Office gross salary breakdown.
+- Adding a holding saved through the per-record API, then deleting it restored the holding count to 5.
+- `/tax/index.html` redirected to `/tax`.
+- Phone layout used the collapsed menu. Desktop layout showed the same tabs.
+- Grocery still opened after Tax.
+

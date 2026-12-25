@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 const trackers = [
   { id: "personal", name: "Personal Tracker", line: "Goals, habits, tasks and daily life.", c: "c1", href: "/personal" },
   { id: "health", name: "Mother's Health Tracker", line: "Doctor visits, medicines, tests and inventory.", c: "c2", href: "/health" },
-  { id: "tax", name: "Tax Tracker", line: "Income, expenses, tax planning and filings.", c: "c3", href: "/tax/index.html" },
+  { id: "tax", name: "Tax Tracker", line: "Income, expenses, tax planning and filings.", c: "c3", href: "/tax" },
   { id: "grocery", name: "Grocery Tracker", line: "Grocery list, inventory and spending.", c: "c4", href: "/grocery" },
   { id: "leave", name: "Leave Planner", line: "Leaves, holidays and work planning.", c: "c5", href: "/leave" },
 ];

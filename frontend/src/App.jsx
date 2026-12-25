@@ -12,6 +12,7 @@ import GroceryPage from "./features/grocery/pages/GroceryPage";
 import LeavePage from "./features/leave/pages/LeavePage";
 import HealthPage from "./features/health/pages/HealthPage";
 import PersonalPage from "./features/personal/pages/PersonalPage";
+import TaxPage from "./features/tax/pages/TaxPage";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -55,6 +56,11 @@ export default function App() {
         element={user ? <PersonalPage env={env} /> : <Navigate to="/login" replace />}
       />
       <Route path="/personal/index.html" element={<Navigate to="/personal" replace />} />
+      <Route
+        path="/tax"
+        element={user ? <TaxPage env={env} /> : <Navigate to="/login" replace />}
+      />
+      <Route path="/tax/index.html" element={<Navigate to="/tax" replace />} />
       <Route
         path="/"
         element={user ? <Shell user={user} env={env} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
